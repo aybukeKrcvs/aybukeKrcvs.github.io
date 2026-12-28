@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import { href, langOf, t, tx, type Lang } from '~/lib/i18n';
+import { formatRange } from '~/lib/dates';
+import type { Project } from '~/lib/content';
+interface Props { lang: Lang; project: Project; labels: Record<string, string>; facets: Record<string, string[]>; rank: number }
+const { lang, project: { id, data }, labels, facets, rank } = Astro.props;
+const text = [tx('tr', data.title), tx('en', data.title), tx(lang, data.summary), ...data.tech, ...data.tags, ...Object.values(labels)].join(' ');
+---
+
+<li data-id={id} data-facets={JSON.stringify(facets)} data-text={text} data-rank={rank} data-dated={data.start ? '' : undefined} data-pin={data.pinned} data-name={tx(lang, data.title)}>
+  <div class="body">
+    {data.pinned !== undefined && <p class="small soft pin" data-pin-label>{t(lang, 'projects.pinned')}</p>}
+    {data.draft && <p class="small draft"><span class="todo">{t(lang, 'draft.label')}</span></p>}
+    <h2 lang={langOf(lang, data.title)}><a href={href(lang, 'projects', id)}>{tx(lang, data.title)}</a></h2>
+    <p lang={langOf(lang, data.summary)}>{tx(lang, data.summary)}</p>
+    <p class="tags small soft">{data.tags.map((x) => labels[x] ?? x).join(', ')}</p>
+  </div>
+  <p class="meta small">{data.start && <>{formatRange(lang, data.start, data.end, data.status === 'ongoing')}<br /></>}{(data.status !== 'ongoing' || !data.start) && <span class="soft">{t(lang, `project.status.${data.status}`)}</span>}</p>
+  {data.cover && <Image class="thumb" src={data.cover} alt="" widths={[320, 640]} sizes="(min-width: 56rem) 16rem, 40vw" loading="lazy" />}
+</li>
+
+<style>
+  li { display: grid; gap: 0.75rem var(--gap); padding-block: 2rem; border-block-start: 1px solid var(--line); position: relative; }
+  li:first-child { border-block-start: 0; }
+  h2 { font-size: var(--step-2); margin-block-end: 0.5rem; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  li:hover h2 a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
+  .body { max-width: 40rem; }
+  .pin { margin-block-end: 0.25rem; }
+  .draft { margin-block-end: 0.6rem; }
+  .tags { margin-block-start: 0.75rem; }
+  .thumb { width: 100%; max-width: 16rem; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border: 1px solid var(--line); }
+  @media (min-width: 56rem) {
+    li { grid-template-columns: 10rem minmax(0, 1fr) 16rem; }
+    .meta { grid-area: 1 / 1; padding-block-start: 0.45rem; }
+    .body { grid-area: 1 / 2; }
+    .thumb { grid-area: 1 / 3; }
+  }
+</style>

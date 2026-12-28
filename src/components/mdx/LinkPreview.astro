@@ -1,0 +1,16 @@
+---
+// A preview of an external page without contacting it: title, text and image come from you.
+import { Image } from 'astro:assets';
+import Ext from '../Ext.astro';
+import { image } from './images';
+interface Props { href: string; title: string; text?: string; src?: string }
+const { href, title, text, src } = Astro.props;
+---
+<div class="preview media sans">
+  {src && <Image src={image(src)} alt="" widths={[320, 640]} sizes="14rem" loading="lazy" />}
+  <p><Ext lang={Astro.locals.lang} href={href}><strong>{title}</strong></Ext><br />{text}<br /><span class="small soft">{href.startsWith('/') ? href.split('/').pop() : new URL(href).hostname}</span></p>
+</div>
+<style>
+  .preview { display: grid; gap: 1rem 1.5rem; border-block: 1px solid var(--line); padding-block: 1.25rem; }
+  @media (min-width: 40rem) { .preview:has(img) { grid-template-columns: 14rem 1fr; } }
+</style>

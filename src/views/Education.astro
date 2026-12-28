@@ -1,0 +1,71 @@
+---
+import Base from '~/layouts/Base.astro';
+import ProjectLinks from '~/components/ProjectLinks.astro';
+import { educations } from '~/lib/content';
+import { formatRange } from '~/lib/dates';
+import { t, tx, type Lang, type Text } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const schools = await educations();
+const eduLists = (d: (typeof schools)[number]['data']) =>
+  ([['education.achievements', d.achievements], ['education.research', d.research], ['education.activities', d.activities]] as const)
+    .filter(([, list]) => list.length > 0) as ['education.activities', Text[]][];
+---
+
+<Base lang={lang} route="education" title={t(lang, 'education.title')} description={t(lang, 'education.intro')}>
+  <header class="wrap page-head">
+    <h1>{t(lang, 'education.title')}</h1>
+    <p class="lead">{t(lang, 'education.intro')}</p>
+  </header>
+  <div class="wrap">
+    {schools.map(({ id, data }) => (
+      <article id={id} class="split entry">
+        <div class="side">
+          <h2>{tx(lang, data.institution)}</h2>
+          <p>{tx(lang, data.program)}</p>
+          <p class="soft">{formatRange(lang, data.start, data.end)}{data.location && <><br />{tx(lang, data.location)}</>}</p>
+        </div>
+        <div class="body">
+          {data.gpa && <p class="gpa"><span>{data.gpa}</span> {t(lang, 'education.gpa')}</p>}
+          {data.capstone && (
+            <section>
+              <h3>{t(lang, 'education.capstone')}</h3>
+              <p><strong>{tx(lang, data.capstone.title)}</strong></p>
+              {data.capstone.description && <p>{tx(lang, data.capstone.description)}</p>}
+              {data.capstone.project && <p><ProjectLinks lang={lang} projects={[data.capstone.project]} /></p>}
+            </section>
+          )}
+          {data.electives.length > 0 && (
+            <section>
+              <h3>{t(lang, 'education.electives')}</h3>
+              <ul class="plain courses">{data.electives.map((c) => (
+                <li>
+                  <span><strong>{tx(lang, c.name)}</strong>{c.code && ` (${c.code})`}{c.term && <span class="soft">, {tx(lang, c.term)}</span>}</span>
+                  {(c.description || c.projects.length > 0) && <span>{c.description && tx(lang, c.description)}{c.projects.length > 0 && <> {t(lang, 'education.project')}: <ProjectLinks lang={lang} projects={c.projects} /></>}</span>}
+                </li>
+              ))}</ul>
+            </section>
+          )}
+          {data.courses.length > 0 && (
+            <section>
+              <h3>{t(lang, 'education.courses')}</h3>
+              <ul class="plain courses">{data.courses.map((c) => <li><span>{tx(lang, c.name)}{c.code && ` (${c.code})`}</span>{c.project && <span><ProjectLinks lang={lang} projects={[c.project]} /></span>}</li>)}</ul>
+            </section>
+          )}
+          {eduLists(data).map(([key, list]) => <section><h3>{t(lang, key)}</h3><ul>{list.map((i) => <li>{tx(lang, i)}</li>)}</ul></section>)}
+        </div>
+      </article>
+    ))}
+  </div>
+</Base>
+
+<style>
+  .entry { padding-block: 2.75rem; border-block-start: 1px solid var(--line); }
+  .side { display: grid; gap: 0.35rem; align-content: start; }
+  .side h2 { font-size: var(--step-2); }
+  .body { display: grid; gap: 2.25rem; max-width: 46rem; }
+  h3 { font-size: var(--step-1); margin-block-end: 0.6rem; }
+  li + li { margin-block-start: 0.45rem; }
+  .gpa span { font: 500 var(--step-3)/1 var(--serif); margin-inline-end: 0.5rem; }
+  .courses li { display: grid; gap: 0 1.5rem; padding-block: 0.6rem; border-block-start: 1px solid var(--line); margin: 0; }
+  @media (min-width: 40rem) { .courses li { grid-template-columns: 1fr 1fr; } }
+</style>

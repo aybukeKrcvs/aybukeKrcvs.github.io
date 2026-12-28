@@ -1,0 +1,11 @@
+---
+// TeX to MathML at build time: no script, no font download, readable by screen readers.
+import temml from 'temml';
+interface Props { tex: string; block?: boolean; caption?: string }
+const { tex, block = false, caption } = Astro.props;
+const html = temml.renderToString(tex, { displayMode: block, throwOnError: true, trust: false, annotate: true }).replace(/ style="[^"]*"/g, '');
+---
+{block
+  ? <figure class="media"><div class="scroll" tabindex="0" role="region" aria-label={caption ?? 'math'} set:html={html} />{caption && <figcaption>{caption}</figcaption>}</figure>
+  : <Fragment set:html={html} />}
+<style>div { padding-block: 0.25rem; font-size: 1.1em; }</style>

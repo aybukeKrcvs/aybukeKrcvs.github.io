@@ -1,0 +1,59 @@
+# Ana sayfadaki "Neyi nerede kullandım" bölümü.
+# match: proje ve deneyim dosyalarındaki tech/tags değerleri. Yazılmazsa name kullanılır.
+# Bağlantılar otomatik kurulur, burada proje adı yazmana gerek yok.
+groups:
+  - name: { tr: Programlama dilleri, en: Programming languages }
+    items:
+      - name: Python
+      - name: Java
+      - name: C
+      - name: C++
+      - name: C#
+      - name: MATLAB
+        match: [MATLAB, Simulink]
+  - name: { tr: Framework ve kütüphaneler, en: Frameworks and libraries }
+    items:
+      - name: scikit-learn
+      - name: Apache OpenNLP
+      - name: ONNX Runtime
+      - name: FastAPI
+      - name: PySide6 (Qt)
+        match: [PySide6]
+      - name: NumPy
+      - name: Unity
+  - name: { tr: Veri ve altyapı, en: Data and infrastructure }
+    items:
+      - name: PostgreSQL
+      - name: Apache Kafka
+      - name: Docker
+  - name: { tr: Geliştirici araçları, en: Developer tools }
+    items:
+      - name: Git, GitHub
+        match: [Git]
+      - name: Wireshark
+      - name: Vector CANalyzer, CANape
+        match: [CANalyzer, CANape]
+      - name: BusMaster
+      - name: VS Code
+  - name: { tr: Mühendislik alanları, en: Engineering areas }
+    items:
+      - name: Machine learning
+        match: [machine-learning]
+      - name: { tr: Doğal dil işleme (NLP), en: Natural language processing }
+        match: [nlp]
+      - name: Image processing
+        match: [image-processing]
+      - name: Internet of Things
+        match: [iot]
+      - name: { tr: CAN Bus ve ECU yazılımı, en: CAN Bus and ECU software }
+        match: [CAN Bus]
+      - name: { tr: Ağ ve sistem yönetimi, en: Networks and systems }
+        match: [TCP/IP, Windows, Networking]
+      - name: { tr: Siber güvenlik, en: Cybersecurity }
+        match: [cybersecurity]
+  - name: { tr: Konuştuğum diller, en: Languages I speak }
+    items:
+      - name: { tr: Türkçe (ana dil), en: Turkish (native) }
+        match: []
+      - name: { tr: İngilizce (C1), en: English (C1) }
+        match: []

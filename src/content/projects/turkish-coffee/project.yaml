@@ -1,0 +1,17 @@
+title: { tr: Türk kahvesi simülatörü, en: Turkish coffee simulator }
+summary:
+  tr: Türk kahvesinin adım adım pişirilip fincana doldurulduğu bir VR simülasyonu.
+  en: A VR simulation in which Turkish coffee is cooked step by step and poured into a cup.
+start: 2026-05
+end: 2026-05
+status: completed
+team: solo
+context: { tr: "CENG316 Introduction to Virtual Reality ödevi", en: "CENG316 Introduction to Virtual Reality assignment" }
+tags: [game, vr, csharp, academic]
+tech: [Unity, C#, XR Interaction Toolkit]
+cover: ../../../assets/projects/turkish-coffee.png
+coverAlt:
+  tr: Masanın üzerinde cezve, fincan ve ocak, önde iki VR kontrolcüsü.
+  en: A coffee pot, a cup and a stove on a table with two VR controllers in front.
+coverOnPage: false      # aynı görsel videonun kapağında
+codeNote: { tr: Henüz public değil, en: Not public yet }

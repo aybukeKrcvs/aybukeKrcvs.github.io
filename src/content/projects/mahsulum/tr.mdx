@@ -1,0 +1,32 @@
+## Problem
+
+Küçük bir kooperatifte stok çoğunlukla elle takip ediliyor. Domatesin bittiği, müşteri sorduğunda fark ediliyor. Mahsulüm hangi ürünün ne zaman tükeneceğini önceden söylüyor ve tedarikçiye yazılacak siparişi hazırlıyor.
+
+## En önemli karar
+
+Hackathon'un konusu yapay zekaydı ve her şeyi bir dil modeline yaptırmak kolaydı. Ama bir LLM'in verdiği sayıya güvenip sipariş vermek riskli. Bu yüzden işi ikiye böldüm.
+
+| İş | Kim yapıyor | Neden |
+| :-- | :-- | :-- |
+| Talep tahmini | Hareketli ortalama, trend ve haftanın günü | Aynı veriye hep aynı sonucu vermeli |
+| Kritik stok kararı | Formül | Kesin hesap gerekiyor |
+| Rakamların yorumu | Gemini | Kuru sayıyı anlaşılır dile çeviriyor |
+| Tedarikçiye mail taslağı | Gemini | Metin yazmak LLM'in iyi olduğu iş |
+
+Dil modeli yanlış bir cümle kursa bile stok kararı değişmiyor.
+
+<Diagram name="architecture" alt="Mahsulüm mimarisi. React arayüzü FastAPI ile konuşuyor. FastAPI içinde tahmin ve uyarı servisleri hesap yapıyor, AI katmanı sonuçları Gemini'ye gönderip metin alıyor. Veri SQLite'ta." />
+
+## Tahmin nasıl çalışıyor
+
+Son 90 günün satışından üç şey çıkıyor. 7 günlük hareketli ortalama bugünkü seviyeyi, son 30 günün eğimi trendi, haftanın günlerine göre ortalama da mevsimselliği veriyor.
+
+<Math block tex={String.raw`\hat{y}_{t+h} = \max\!\left(0,\; (\text{MA}_7 + b\,h)\cdot \frac{\bar{y}_{\text{gün}}}{\bar{y}}\right)`} caption="b son 30 günün eğimi, h kaç gün sonrası. Satış eksi olamayacağı için sonuç sıfırda kesiliyor." />
+
+<Figure src="mahsulum-product.png" alt="Domates ürün sayfası. 45 kilo stok, 50 kilo kritik eşik, yaklaşık 25 gün tahmini tükenme ve 7 günlük tahmin grafiği." caption="Ürün sayfası, demo verisiyle. API anahtarı olmadan açıldığı için yapay zeka yorumu boş, tahmin ve uyarılar yine çalışıyor." />
+
+## Sınırlar
+
+- Satış geçmişi gerçek değil, demo için üretilmiş 120 günlük veri.
+- Grafikteki güven aralığı istatistiksel değil, tahminin %20 altı ve üstü. Gerçek kullanımda geçmiş hatalardan hesaplanmalı.
+- Tahminin doğruluğunu ölçen bir backtest yok. Bugün yapsam ilk ekleyeceğim şey bu olurdu.

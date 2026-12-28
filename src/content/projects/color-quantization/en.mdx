@@ -1,0 +1,39 @@
+## The question
+
+A photograph can contain millions of different colours. What do we lose when we cut that down to 4, 8 or 16? Which algorithm chooses those few colours best, and how long does it make us wait?
+
+<Gallery items={[
+  { src: 'color-original.png', alt: 'The original sunset photograph', caption: 'Original' },
+  { src: 'color-kmeans-4.png', alt: 'The same photograph in four colours', caption: '4 colours' },
+  { src: 'color-kmeans-8.png', alt: 'The same photograph in eight colours', caption: '8 colours' },
+  { src: 'color-kmeans-16.png', alt: 'The same photograph in sixteen colours', caption: '16 colours' },
+]} caption="K-means results. The strip at the bottom shows the chosen palette." />
+
+## Methods
+
+- **K-means** treats every pixel as a point in RGB space and splits the points into K clusters. The centre of each cluster becomes a colour.
+- **Median Cut** splits the colour space at the median of its widest channel and repeats until K boxes are left.
+- **Uniform** divides every channel into equal steps without looking at the image.
+
+K-means tries to minimise the distance between the pixels and the centre of their cluster.
+
+<Math block tex={String.raw`\text{WCSS} = \sum_{i=1}^{K} \sum_{x \in C_i} \lVert x - \mu_i \rVert^2`} />
+
+## Results
+
+My part was the error metrics and the comparison plots. A higher PSNR means the result is closer to the original.
+
+| 16 colours, sunset photograph | PSNR | SSIM | Time |
+| :-- | --: | --: | --: |
+| K-means | 30.56 dB | 0.872 | 23.9 s |
+| Median Cut (our code) | 28.24 dB | 0.857 | 1.9 s |
+| Median Cut (Pillow) | 27.81 dB | 0.868 | 0.3 s |
+| Uniform | 18.54 dB | 0.620 | 2.6 s |
+
+K-means gives the best quality, but on this photograph it is about 12 times slower than our own Median Cut. Uniform had no advantage left in quality or in speed. It never looks at the image, so it spends its palette on colours that are not in the photograph.
+
+<Figure src="color-metrics.png" alt="Four charts. As the number of colours grows, PSNR and SSIM rise and MSE falls, while the running time of K-means grows quickly." caption="Average over all test images, from 2 to 16 colours." />
+
+## A correction to our report
+
+The report and the chart above list Octree as a fourth method. That function in the code actually calls Pillow's Median Cut, so what we measured was not an octree. The table uses its real name.

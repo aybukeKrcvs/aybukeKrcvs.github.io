@@ -1,0 +1,28 @@
+## Ürün
+
+"Sevgilimle Kadıköy'deyiz, biraz yorgunuz" gibi bir cümle yazılıyor, Lokál bu cümleden konumu, zamanı, enerjiyi ve bütçeyi çıkarıp bir plan öneriyor. Öneri beğenilmezse "daha ucuz olsun" diye konuşarak değiştirilebiliyor.
+
+<Figure src="lokal-app.png" alt="Lokál'in ana sayfası. Bugün ne yapsak başlığı, serbest metin kutusu, tarih seçenekleri ve arkada dünya küresi." caption="Uygulamanın ana sayfası. İstek buraya kendi cümlenizle yazılıyor." wide />
+
+Beş kişilik ekipte Product Owner bendim. Scrum ile, sprint'ler halinde çalıştık.
+
+## Backlog'u nasıl sıraladık
+
+İkinci sprintte öncelik kuralımız şuydu, önce ürünü gerçek kılan işler, sonra paylaşılabilir kılan işler. İlk sprintin sonunda çalışan bir MVP vardı ama verisi sahteydi. Sosyal özelliklere geçmeden önce gerçek servisleri bağladık.
+
+| Katman | Servis | 2. sprint sonunda |
+| :-- | :-- | :-- |
+| Hava durumu | OpenWeatherMap | Gerçek veri |
+| Sesli arama | AssemblyAI | Gerçek veri |
+| Öneri üretimi | Llama 3.3 70B (NVIDIA NIM) | Gerçek veri |
+| Etkinlik arama | Tavily | Gerçek veri |
+| Mekân önerisi | Google Places | Mock, API anahtarı bekliyordu |
+
+## Kodda benim payım
+
+Temmuz sonunda landing ve ana sayfayı düzenledim. Landing'deki 3D dünya sahnesini uygulamanın arka planında da kullanılabilir hale getirdim (Three.js).
+
+## Ekipçe öğrendiklerimiz
+
+- Tema sprint ortasında birkaç kez değişti ve aynı işi tekrar yaptık. Tasarım kararını sprint başında kapatmak gerekiyormuş.
+- API anahtarlarını kimin temin edeceği baştan belli olmayınca gerçek veriye geçiş bir sprint kaydı.

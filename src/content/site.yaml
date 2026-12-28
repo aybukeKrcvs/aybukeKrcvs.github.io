@@ -1,0 +1,35 @@
+name: Aybüke Karaçavuş
+title:
+  tr: Bilgisayar mühendisliği öğrencisi
+  en: Computer engineering student
+intro:
+  tr: >-
+    Ankara Yıldırım Beyazıt Üniversitesi'nde bilgisayar mühendisliği son sınıf öğrencisiyim.
+    Bugüne kadar ağ desteği, ticari araç yazılımı ve Türkçe doğal dil işleme üzerine üç staj yaptım.
+    Şimdi yönümü ağlara ve siber güvenliğe çeviriyorum, machine learning projelerim de sürüyor.
+    Farklı alanlarda staj ve proje yaparak hem kendimi geliştirmeye hem de yeni alanlar keşfetmeye çalışıyorum.
+  en: >-
+    I'm a final-year computer engineering student at Ankara Yıldırım Beyazıt University.
+    So far I have done three internships, in network support, commercial vehicle software and Turkish
+    natural language processing. I'm now turning towards networks and cybersecurity, and my machine
+    learning projects continue. By taking internships and projects in different areas, I try to improve myself and discover new fields.
+description:
+  tr: Aybüke Karaçavuş'un mühendislik portfolyosu. Machine learning, ağlar, gömülü yazılım ve siber güvenlik üzerine projeler ve deneyimler.
+  en: Engineering portfolio of Aybüke Karaçavuş, with projects and experience in machine learning, networks, embedded software and cybersecurity.
+# Çalışma durumu, ana sayfada girişin altında görünür. Artık geçerli değilse bu üç satırı sil.
+status:
+  tr: Uzun dönem staja ve yarı zamanlı çalışmaya açığım. İlgilenirseniz benimle iletişime geçebilirsiniz.
+  en: I'm open to long-term internships and part-time work. If you are interested, feel free to get in touch.
+location: { tr: Ankara, en: "Ankara, Türkiye" }
+email: aybukekrcvs@gmail.com
+github: https://github.com/aybukeKrcvs
+linkedin: https://www.linkedin.com/in/aybukekrcvs/
+# Dosya public/cv içinde yoksa o dilin düğmesi yayınlanan sitede görünmez.
+cv:
+  tr: /cv/aybuke-karacavus-cv-tr.pdf
+  en: /cv/aybuke-karacavus-cv-en.pdf
+learning:
+  - tr: Siber güvenlik, ağ temelleri ve routing, CCNA eğitimini de içeren Cisco CyberRise Women programıyla
+    en: Cybersecurity, network fundamentals and routing, through the Cisco CyberRise Women programme, which includes CCNA training
+  - tr: Bitirme projem için deep generative models (VAE ve GAN)
+    en: Deep generative models (VAE and GAN) for my final-year project

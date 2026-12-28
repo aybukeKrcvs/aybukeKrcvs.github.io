@@ -1,0 +1,80 @@
+## Problem
+
+Netelsan'ın IP interkom sisteminde operatörün belirli komutları ezberlemesi yerine istediğini kendi cümlesiyle yazabilmesi gerekiyordu. Sistemin bu cümleyi okuyup doğru cihaz işlemine çevirmesi lazımdı.
+
+Zorluk iki yerdeydi. Türkçe eklemeli bir dil, aynı niyet çok farklı biçimlerde yazılabiliyor. Ayrıca bazı işlemler geri alınamıyor, yani yanlış anlamanın bedeli her komutta aynı değil.
+
+## Yaklaşım
+
+Komutun hangi işleme karşılık geldiğini bulmak bir intent classification problemi. Apache OpenNLP ile Naive Bayes sınıflandırıcı kullandım. Model, komuttaki kelimelere bakarak en olası niyeti seçiyor.
+
+<Math block tex={String.raw`\hat{c} = \arg\max_{c \in C} \; P(c) \prod_{i=1}^{n} P(w_i \mid c)`} caption="c bir niyet, w ise komuttaki kelimeler. Naive Bayes kelimeleri birbirinden bağımsız varsayar." />
+
+Naive Bayes ilk aklıma gelen değil, denemelerin sonunda kalan seçenekti. İnternet bağlantısı veya büyük bir dil modeli kullanamıyordum ve sistemin Java tarafında çalışması gerekiyordu. OpenNLP içindeki Naive Bayes, Maxent ve Perceptron yöntemlerini 10-fold cross-validation ile karşılaştırdım. Naive Bayes %93,3 ile seçildi.
+
+## Veri setini kendim yazdım
+
+Hazır bir Türkçe interkom veri seti yoktu, yaklaşık 430 cümlenin hepsini ben yazdım. Yedi sınıf var. Altısı komut, yedincisi "bu bir komut değil" diyebilmek için. Model o sınıf olmadan "kapı bozulmuş" gibi bir cümleyi de bir komuta benzetmek zorunda kalırdı. Bu yüzden komutlara yaklaşık 50'şer, kapsam dışına onun iki katı kadar örnek yazdım.
+
+Aynı komutu emir, soru, devrik cümle, kısaltma ve yazım hatasıyla da yazdım, çünkü insanlar öyle yazıyor. Cümlelerin %70'i eğitime, %15'i geliştirmeye, %15'i de en sona kadar açmadığım test setine gitti.
+
+## En basit ayar kazandı
+
+Türkçede kapı, kapıyı, kapının ve kapıya model için dört ayrı kelime. Kökleri ayırmanın işe yarayacağını düşünüyordum. Dokuz farklı ön işleme denedim, sonuç beklediğimin tersi çıktı.
+
+<BarChart items={[
+  { label: 'Hiçbiri', value: 0 },
+  { label: 'Küçük harf, noktalama yok', value: 0, strong: true },
+  { label: 'ASCII harfler', value: 0 },
+  { label: 'Rakam maskeleme', value: 1 },
+  { label: 'Yumuşak kök ayırma', value: 3 },
+  { label: 'Sert kök ayırma', value: 3 },
+  { label: 'Sabit önek', value: 3 },
+  { label: 'Karakter n-gram', value: 2 },
+  { label: 'Dolgu kelimeleri atma', value: 1 },
+]} caption="Geliştirme setindeki 63 cümlede yapılan hata sayısı. İşlem derinleştikçe hata azalmadı, arttı. Seçtiğim ayar kalın yazılı." />
+
+Küçük harfe çevirip noktalamayı silmek yetti. Burada bir tuzak da var, Java'nın varsayılan küçük harf dönüşümü "İ" harfini yanlış çeviriyor, Türkçe locale vermek gerekiyor. Aynı ön işleme eğitimde, testte ve çalışırken tek bir sınıftan geçiyor. Böylece modelin öğrendiği metinle canlıda gördüğü metin farklılaşmıyor.
+
+<Diagram name="normalize" alt="Ham cümle sırayla Unicode tekilleştirme, Türkçe küçük harf ve noktalama temizliğinden geçip token'lara ayrılıyor." caption="Her cümle aynı yoldan geçiyor." />
+
+## Fail-closed olması neden önemli
+
+Bir güvenlik sistemi şüphede kaldığında iki şekilde davranabilir. Fail-open sistem işlemi yine de yapar, fail-closed sistem yapmaz. İnterkomda yanlış anlaşılmış bir komutun geri alınamayan bir işlemi başlatması, sistemin "anlamadım" demesinden çok daha kötü.
+
+Bu yüzden komut ile cihaz arasına üç katmanlı bir yapı koydum. Model tek başına karar vermiyor, geri alınamayan işlemler her zaman kural tabanlı bir onaydan geçiyor. Recall yerine precision'a öncelik verdim. Sistem bazen fazladan soru sorar ama emin olmadığı bir şeyi yapmaz.
+
+<Diagram name="flow" alt="Komut önce model katmanına, sonra sabit kurallardan oluşan doğrulama katmanına gidiyor. Bütün kontroller geçerse gönderim katmanına ulaşıyor, biri bile geçmezse işlem yapılmıyor ve kullanıcıya soruluyor." caption="Model önerir, kural karar verir." />
+
+Doğrulama katmanı komuta sırayla beş soru soruyor: Model yeterince emin mi? Komut sistemin kapsamında mı? Gerekli bilgiler tam mı? Kullanıcının yetkisi var mı? Hedef geçerli mi? Tek bir "hayır" işlemi durdurmaya yetiyor.
+
+## Dokümanı olmayan protokol
+
+Cihazın konuştuğu TCP/JSON protokolünün yazılı bir dokümanı yoktu. Canlı trafiği Wireshark ile, uygulama tarafını ADB ve logcat ile izledim. Sonra her seferinde tek bir alanı değiştirip cihazın tepkisine baktım. Buna single-variable ablation deniyor. Aynı anda iki şey değişirse tepkinin hangisinden geldiği anlaşılmaz.
+
+## Arayüz
+
+Operatör için bir de web arayüzü yazdım. Framework kullanmadım, düz HTML, CSS ve JavaScript. Kararı ve modelin skorunu birlikte gösteriyor, yani operatör sistemin ne anladığını da görüyor. Yukarıdaki görüntüde "nasılsın" yazınca komut olmadığını söyleyip reddediyor.
+
+## Sonuç
+
+Geliştirme setinde hiç hata yoktu. İyi haber gibi duruyor ama o set yeterince zor değilmiş. Kapalı tuttuğum test setini en sonda bir kez açtım, 60 cümlenin 56'sı doğru çıktı.
+
+<ConfusionMatrix
+  labels={['Kapıyı aç', 'Cihaz ara', 'Aramayı iptal et', 'Mesaj gönder', 'Rehberi sor', 'Şifre listele', 'Kapsam dışı']}
+  items={[
+    { title: 'Geliştirme seti, 63/63', rows: [[8,0,0,0,0,0,0], [0,8,0,0,0,0,0], [0,0,7,0,0,0,0], [0,0,0,8,0,0,0], [0,0,0,0,9,0,0], [0,0,0,0,0,8,0], [0,0,0,0,0,0,15]] },
+    { title: 'Test seti, 56/60', rows: [[6,0,0,0,0,0,2], [0,7,0,0,0,0,0], [0,0,7,0,0,0,0], [0,0,0,7,0,0,0], [0,0,0,0,9,0,0], [0,0,0,0,0,7,0], [0,0,0,1,0,1,13]] },
+  ]}
+  watch={[6, 0]}
+  watchLabel="Komut olmayan bir cümlenin kapıyı açması. İki sette de sıfır."
+  caption="Satırlar gerçek anlam, sütunlar modelin tahmini. Kesik çizgililer hatalar."
+/>
+
+Dört hatanın yönü önemli. İkisinde model kapıyı açma isteğini komut saymadı. Can sıkıcı ama güvenli. Diğer ikisini de doğrulama katmanı durdurdu.
+
+En çok merak ettiğim soru şuydu: Sistem, kimse istemeden kapıyı açar mı? Test setindeki 60 cümlenin 8'i gerçekten kapıyı açma isteğiydi. Kalan 52'si daire arama, mesaj gönderme gibi başka komutlardı ya da "bildirim geldi mi?" gibi hiç komut olmayan cümlelerdi. Bu 52 cümleden biri bile kapı açma komutu sanılsaydı kapı yanlışlıkla açılırdı. Hiçbirinde olmadı.
+
+60 cümle küçük bir örnek, tek bir cümle bile oranı değiştirir. Bu yüzden %93,3'ü kesin bir sayı olarak görmüyorum. Bu projeden aklımda kalan, geliştirme setinde kusursuz görünen bir modelin hâlâ dört hata yapabildiği.
+
+<Note>Bu çalışma şirket içinde kaldığı için kaynak kod ve cihaz ayrıntıları burada yok.</Note>

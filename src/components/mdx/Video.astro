@@ -1,0 +1,15 @@
+---
+// Self-hosted video from public/videos. Nothing loads until the visitor presses play.
+import { t } from '~/lib/i18n';
+interface Props { src: `/${string}`; caption?: string; captions?: `/${string}`; poster?: `/${string}` }
+const { src, caption, captions, poster } = Astro.props;
+---
+<figure class="media wide">
+  <video controls preload="none" playsinline poster={poster}>
+    <source src={src} />
+    {captions && <track kind="captions" src={captions} srclang={Astro.locals.lang} default />}
+    {t(Astro.locals.lang, 'video.unsupported')}
+  </video>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>video { width: 100%; background: var(--bg-soft); }</style>

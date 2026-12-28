@@ -1,0 +1,14 @@
+<Embed youtube="ZFAn6lOBuck" title="Roll-a-Ball" poster="roll-a-ball-video.png" />
+
+## Neden burada
+
+Bu, Unity'nin resmî [Roll-a-Ball kursunu](https://learn.unity.com/course/roll-a-ball) takip ederek yaptığım bir proje, özgün bir oyun değil. CENG316 dersinin ilk ödeviydi, Unity'nin fizik, sahne ve script mantığını onunla öğrendim. Top fizik motoruyla hareket ediyor, bir düşman topu takip ediyor, bütün küpler toplanınca oyun kazanılıyor.
+
+## Eklediğim kısım
+
+Küpler eğitimde olduğu yerde dönüyor. Ben onlara sinüs dalgasıyla yukarı aşağı süzülme hareketi verdim.
+
+```csharp
+float newY = startPos.y + Mathf.Sin(Time.time * speed) * height;
+transform.position = new Vector3(transform.position.x, newY, transform.position.z);
+```

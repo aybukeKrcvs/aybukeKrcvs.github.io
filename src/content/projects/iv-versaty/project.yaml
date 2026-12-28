@@ -1,0 +1,26 @@
+title: IV-VERSATY
+summary:
+  tr: Dört karakterli, 2D bir suç ve hikâye oyunu. Arkadaşım Sude Ünal'la geliştiriyoruz. Çizimler onun, yazılım tarafı benim.
+  en: A 2D story game about four women in the crime world, in development with my friend Sude Ünal. The artwork is hers and the programming is mine.
+start: 2026-06
+status: ongoing
+team: team
+teamSize: 2
+role: { tr: Yazılım, en: Programming }
+tags: [game, csharp, personal]
+tech: [Unity, C#]
+cover: ../../../assets/projects/iv-versaty.png
+coverAlt:
+  tr: Pembe bir şehir silüeti önünde dört karakter ve metalik IV-VERSATY logosu. Çizim Sude Ünal'a ait.
+  en: Four characters and the metallic IV-VERSATY logo in front of a pink city skyline. Artwork by Sude Ünal.
+collaborators:
+  - name: Sude Ünal
+    role: { tr: Bütün çizimler, en: All artwork }
+    # Sude'nin onayladığı bilgileri ekle, istemediklerini boş bırak:
+    # email: ornek@ornek.com
+    # links:
+    #   - { label: Instagram, url: https://www.instagram.com/... }
+    #   - { label: { tr: Portfolyo, en: Portfolio }, url: https://... }
+codeNote: { tr: Henüz public değil, en: Not public yet }
+# Kodu GitHub'a yükleyince bunu aç, yukarıdaki codeNote kendiliğinden kaybolur:
+# links: { repo: https://github.com/aybukeKrcvs/... }

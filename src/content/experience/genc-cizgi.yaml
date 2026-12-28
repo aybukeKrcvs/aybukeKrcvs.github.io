@@ -1,0 +1,17 @@
+organization: Genç Çizgi Bilişim
+position: { tr: "BT Stajyeri (Sistem ve Ağ)", en: "IT Intern (System & Network)" }
+kind: internship
+start: 2025-06
+end: 2025-07
+location: { tr: Ankara, en: "Ankara, Türkiye" }
+summary:
+  tr: Son kullanıcı desteği verdim ve Windows ağlarında bağlantı sorunlarını çözdüm.
+  en: I supported end users and solved connectivity problems on Windows networks.
+responsibilities:
+  - tr: İşletim sistemi kurulumu, BIOS/UEFI ayarları, BitLocker kurtarma ve donanım yükseltme (M.2, PCIe, GPU)
+    en: OS installation, BIOS/UEFI setup, BitLocker recovery and hardware upgrades (M.2, PCIe, GPU)
+  - tr: IP yapılandırması, bağlantı testleri ve sorun giderme
+    en: IP configuration, connectivity testing and troubleshooting
+  - tr: Firewall ve VPN uygulamalarının dokümantasyonu
+    en: Documentation of firewall and VPN practices
+tech: [Windows, TCP/IP, VPN, Firewall]

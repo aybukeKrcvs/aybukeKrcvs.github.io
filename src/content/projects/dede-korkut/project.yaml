@@ -1,0 +1,13 @@
+title: Dede Korkut Adventures
+summary:
+  tr: C ile yazılmış, Dede Korkut hikâyelerinden esinlenen bir komut satırı macera oyunu.
+  en: A command-line adventure game in C, inspired by the Turkic epic stories of Dede Korkut.
+start: 2024-12
+end: 2024-12
+status: completed
+team: solo
+context: { tr: CENG209 Systems Programming ders projesi, en: CENG209 Systems Programming course project }
+tags: [game, c, academic]
+tech: [C, Make]
+links:
+  repo: https://github.com/aybukeKrcvs/CENG209-game-

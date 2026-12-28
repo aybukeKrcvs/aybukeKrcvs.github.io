@@ -1,0 +1,21 @@
+title:
+  tr: Bir fotoğrafı 16 renkle anlatmak
+  en: A photograph in 16 colours
+summary:
+  tr: Renk azaltma algoritmalarını aynı fotoğraflarda kalite ve süre açısından karşılaştırdık. En iyi görünen, en yavaş olan çıktı.
+  en: We compared colour quantization algorithms on the same photographs for quality and speed. The best-looking one was also the slowest.
+start: 2025-10
+end: 2025-12
+status: completed
+team: team
+teamSize: 5
+role: { tr: Hata metrikleri ve grafikler, en: Error metrics and plots }
+context: { tr: CENG327 Introduction to Scientific Computing, en: CENG327 Introduction to Scientific Computing }
+tags: [image-processing, python, academic]
+tech: [Python, NumPy, scikit-learn, Pillow, Matplotlib]
+cover: ../../../assets/projects/color-cover.png
+coverAlt:
+  tr: Dört dikey dilime ayrılmış bir gün batımı fotoğrafı. Soldan sağa orijinal, 16, 8 ve 4 renk.
+  en: "A sunset photograph in four vertical slices. From left to right: original, 16, 8 and 4 colours."
+links:
+  repo: https://github.com/kkovaycin/Color-Quantization-for-Image-Simplification

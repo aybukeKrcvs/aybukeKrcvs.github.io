@@ -1,0 +1,39 @@
+---
+import Base from '~/layouts/Base.astro';
+import { cvLangs, cvPages } from '~/lib/cv';
+import { site as getSite } from '~/lib/content';
+import { href, t, type Lang } from '~/lib/i18n';
+const { lang, cv } = Astro.props as { lang: Lang; cv: Lang };
+const site = await getSite();
+const pdf = site.cv[cv]!;
+const [pages, available] = await Promise.all([cvPages(pdf), cvLangs()]);
+const name = t(lang, `cv.${cv}`);
+---
+
+<Base lang={lang} route="cv" slug={cv} title={`${t(lang, 'cv.title')} (${name})`} description={t(lang, 'cv.description', { name: site.name, language: name })}>
+  <div class="wrap cv">
+    <header>
+      <h1>{t(lang, 'cv.title')}</h1>
+      {available.length > 1 && (
+        <p class="langs">{available.map((l) => <a href={href(lang, 'cv', l)} aria-current={l === cv ? 'page' : undefined}>{t(lang, `cv.${l}`)}</a>)}</p>
+      )}
+      <p class="get">
+        <a class="button main" href={pdf} download>{t(lang, 'cv.download')}</a>
+        <a href={pdf} target="_blank" rel="noopener noreferrer">{t(lang, 'cv.open')}<span class="visually-hidden"> ({t(lang, 'external')})</span></a>
+      </p>
+    </header>
+    {pages.map((p, i) => <img src={p.src} width={p.width} height={p.height} alt={t(lang, 'cv.page', { n: i + 1, total: pages.length })} loading={i ? 'lazy' : 'eager'} />)}
+  </div>
+</Base>
+
+<style>
+  .cv { display: grid; gap: 1.5rem; padding-block-start: clamp(2rem, 4vw, 3.5rem); max-width: 62rem; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; }
+  h1 { font-size: var(--step-3); }
+  .langs { display: flex; gap: 1.25rem; }
+  .langs a { color: var(--ink); text-decoration: none; padding-block: 0.5rem; border-block-end: 2px solid transparent; }
+  .langs a[aria-current] { border-color: var(--accent); }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; margin-inline-start: auto; }
+  img { width: 100%; border: 1px solid var(--line-strong); background: #fff; }
+  @media (max-width: 40rem) { .get { margin-inline-start: 0; } }
+</style>

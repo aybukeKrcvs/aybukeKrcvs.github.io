@@ -1,0 +1,39 @@
+## Goal
+
+The hard part of an IoT system is less the sensor and more moving the data without losing it and making sense of it afterwards. To see that for ourselves, we simulated the sensor and built everything else with real tools. There were two of us.
+
+Our proposal for the course said we would send the data to a ready-made service such as ThingSpeak or Firebase. In the end we used Kafka and PostgreSQL instead, which means we built every step the data goes through ourselves.
+
+<Diagram name="flow" alt="Data flow. The sensor simulator writes to the first Kafka topic, the fog layer cleans the data and writes to a second topic, the cloud layer stores it in PostgreSQL and a Streamlit dashboard reads from there." caption="The layers don't know each other. Kafka topics are the only link between them." />
+
+## Layers
+
+- **Sensor:** Reads an air quality dataset from Kaggle row by row and sends a message every three seconds.
+- **Fog:** Drops broken readings such as negative values. If PM2.5 goes above 150 µg/m³, it adds an alert to the message.
+- **Cloud:** Writes the clean data to PostgreSQL.
+- **Application:** A Streamlit dashboard shows thresholds and changes over time.
+
+## Why we put Kafka in the middle
+
+The code would have been shorter if the sensor wrote straight to the database. But if the database were down for a minute, that minute of data would be gone. Kafka keeps the messages, so every layer works at its own speed and a layer that stops can pick up where it left off.
+
+This has a price. The same message can arrive twice, so the query that writes to the database skips a record whose timestamp is already there.
+
+```sql
+INSERT INTO air_data (timestamp, pm25, pm10, temperature, humidity, so2, no2, co, alert)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (timestamp) DO NOTHING;
+```
+
+<Figure src="air-docker.png" alt="The postgres, grafana, zookeeper, dashboard and kafka containers running in Docker Desktop." caption="Docker Compose starts the infrastructure services and the dashboard with one command." />
+
+## Limits
+
+- The sensor, fog and cloud scripts are started from separate terminals and not in containers. Docker runs Kafka, Zookeeper, PostgreSQL, Grafana and the dashboard.
+- The timestamp alone is the key, so the system supports a single sensor as it stands. A second one would need a sensor ID in the key.
+- The dataset had no time information, so we gave the rows timestamps one hour apart. The time axis on the dashboard does not show real measurement times.
+- There is one Kafka broker, so there is no real fault tolerance.
+
+## What would come next
+
+Replacing the simulator with an ESP32 and a real gas sensor, sending an SMS or an email when pollution passes the threshold, and running the system on AWS.

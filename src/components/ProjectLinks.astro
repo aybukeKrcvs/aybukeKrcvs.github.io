@@ -1,0 +1,10 @@
+---
+import { getEntries } from 'astro:content';
+import { href, tx, type Lang } from '~/lib/i18n';
+import { showDrafts } from '~/lib/drafts';
+import type { Project } from '~/lib/content';
+interface Props { lang: Lang; projects: { collection: 'projects'; id: string }[] }
+const { lang } = Astro.props;
+const list = ((await getEntries(Astro.props.projects)) as (Project | undefined)[]).filter((p) => p && (showDrafts || !p.data.draft)) as Project[];
+---
+{list.map((p, i) => <>{i > 0 && ', '}<a href={href(lang, 'projects', p.id)}>{tx(lang, p.data.title)}</a></>)}

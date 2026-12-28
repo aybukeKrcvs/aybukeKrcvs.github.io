@@ -1,0 +1,43 @@
+<Embed youtube="i2zua-UkxIg" title="Türk kahvesi yapımı" poster="turkish-coffee.png" />
+
+## Nasıl oynanıyor
+
+VR dersinin üçüncü ödeviydi, Meta Quest için geliştirdim. Malzemeler elle tutuluyor ve adımlar sırayla ilerliyor.
+
+1. Kaşıkla cezveye kahve koymak
+2. Cezveye su eklemek
+3. Cezveyi ocağa koyup beş saniye beklemek. Cezve erken alınırsa süre baştan başlıyor
+4. Pişen kahveyi fincana dökmek
+
+Su eklendikçe cezvedeki sıvı yükseliyor, kahve pişince rengi kahverengiye dönüyor.
+
+## Kahve pişmeden dökülmüyor
+
+Cezve fincana değdiğinde önce kahvenin pişip pişmediğine bakılıyor. Pişmediyse hiçbir şey olmuyor, piştiyse fincan bir kez doluyor. Kod burada kısaltılmış haliyle duruyor.
+
+```csharp
+private void OnTriggerStay(Collider other)
+{
+    if (hasPoured) return;
+    if (!CoffeeGameFlow.Instance.isCooked) return;
+
+    CupFillReceiver cup = other.GetComponentInParent<CupFillReceiver>();
+    if (cup != null)
+    {
+        cup.FillCup();
+        hasPoured = true;
+    }
+}
+```
+
+`OnTriggerStay`, cezve fincanın yanında durduğu sürece her fizik adımında çalışıyor. `hasPoured` kontrolü olmasa fincan tekrar tekrar doldurulurdu.
+
+## Karşılaştığım sorunlar
+
+| Sorun | Çözüm |
+| :-- | :-- |
+| Farklı script'ler ekrandaki yönergeyi birbirinin üzerine yazıyordu | Adım sırasını ve mesajları tek bir `CoffeeGameFlow` yönetiyor |
+| Birbirine yakın trigger alanları yanlış nesneyle tetikleniyordu | Nesneler tag'lerle ayrıldı, `CompareTag` ile kontrol ediliyor |
+| Aynı adım birden fazla kez çalışabiliyordu | Her geçiş bir boolean ile korunuyor |
+
+<Note>3D modeller Sketchfab'den alındı, onları ben yapmadım.</Note>

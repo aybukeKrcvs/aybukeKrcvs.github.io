@@ -1,0 +1,63 @@
+@import '@fontsource-variable/stix-two-text/wght.css';
+@import '@fontsource-variable/schibsted-grotesk/wght.css';
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { scroll-padding-top: calc(var(--head) + 1.5rem); -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 var(--step-0)/1.6 var(--sans);
+  font-feature-settings: 'kern'; overflow-x: clip;
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+h1, h2, h3, h4 { font-family: var(--serif); font-weight: 500; line-height: 1.12; text-wrap: balance; letter-spacing: -0.012em; }
+h1 { font-size: var(--step-4); letter-spacing: -0.03em; line-height: 1; }
+h2 { font-size: var(--step-3); letter-spacing: -0.02em; }
+h3 { font-size: var(--step-2); }
+p, li, dd, figcaption { text-wrap: pretty; }
+ul, ol { padding-inline-start: 1.2em; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 1px; }
+::selection { background: var(--mark); }
+button, input, select { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+/* Controls that need JavaScript. boot.js marks the page before the first paint, so nothing jumps. */
+html:not([data-js]) .js-only { display: none !important; }
+
+.wrap { width: min(100%, 78rem); margin-inline: auto; padding-inline: var(--gutter); }
+.soft { color: var(--ink-soft); }
+.small { font-size: var(--step--1); }
+.lead { font: 400 var(--step-1)/1.5 var(--serif); max-width: 40rem; }
+.plain { list-style: none; padding: 0; }
+.page-head { padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3.5rem); display: grid; gap: 1.5rem; }
+
+/* Heading on the left, content on the right. Used where a section has one long body. */
+.split { display: grid; gap: 1.5rem var(--gap); }
+@media (min-width: 56rem) { .split { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+
+.button {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.4rem 1.1rem;
+  border: 1px solid var(--line-strong); background: none; color: var(--ink);
+  text-decoration: none; cursor: pointer; font-weight: 500;
+}
+.button:hover { border-color: var(--accent); color: var(--accent); }
+.button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.button.main:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; inset: 0 auto auto 0; z-index: 9; padding: 0.75rem 1.25rem; background: var(--accent); color: var(--accent-ink); transform: translateY(-110%); }
+.skip:focus { transform: none; }
+
+/* A placeholder for a fact that only the author knows. Development only. */
+.todo { background: var(--mark); border: 1px dashed var(--accent); padding: 0.1em 0.5em; color: var(--ink); }
+div.todo { padding: 0.75rem 1rem; margin-block: 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+@media print {
+  .site-head, .site-foot, .skip, .filters { display: none !important; }
+  body { font-size: 11pt; }
+}

@@ -1,0 +1,22 @@
+---
+import Base from '~/layouts/Base.astro';
+import { href, langs, nav, t } from '~/lib/i18n';
+---
+<Base lang="tr" index={false} title={t('tr', '404.title')} description={t('tr', '404.text')}>
+  <div class="wrap two">
+    {langs.map((lang) => (
+      <section lang={lang}>
+        {lang === 'tr' ? <h1>{t(lang, '404.title')}</h1> : <h2>{t(lang, '404.title')}</h2>}
+        <p class="lead">{t(lang, '404.text')}</p>
+        <ul class="plain">{nav.map((r) => <li><a href={href(lang, r)}>{t(lang, `nav.${r}` as 'nav.home')}</a></li>)}</ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .two { display: grid; gap: 4rem var(--gap); padding-block-start: clamp(3rem, 8vw, 7rem); }
+  section { display: grid; gap: 1.25rem; align-content: start; }
+  h1, h2 { font-size: var(--step-3); }
+  li a { display: inline-block; padding-block: 0.35rem; font: 500 var(--step-1)/1.4 var(--serif); }
+  @media (min-width: 56rem) { .two { grid-template-columns: 1fr 1fr; } }
+</style>

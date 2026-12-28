@@ -1,0 +1,7 @@
+---
+import View from '~/views/Cv.astro';
+import { cvPaths } from '~/lib/cv';
+export const getStaticPaths = cvPaths;
+const { cv } = Astro.props;
+---
+<View lang="en" cv={cv} />

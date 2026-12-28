@@ -1,0 +1,23 @@
+title:
+  tr: Bulut tabanlı hava kalitesi izleme simülasyonu
+  en: Cloud-based air quality monitoring simulation
+summary:
+  tr: Gerçek sensör olmadan bir IoT sistemini uçtan uca kurmak. Veri Kafka üzerinden akıyor, fog katmanında temizleniyor ve PostgreSQL'e yazılıyor.
+  en: An IoT system from end to end, without a physical sensor. Data flows through Kafka, is cleaned in a fog layer and is stored in PostgreSQL.
+start: 2025-11
+end: 2026-01
+status: completed
+team: team
+teamSize: 2
+context: { tr: SENG423 Internet of Things ders projesi, en: SENG423 Internet of Things course project }
+tags: [iot, backend, docker, python, academic]
+tech: [Python, Apache Kafka, PostgreSQL, Docker, Streamlit]
+cover: ../../../assets/projects/air-dashboard.png
+coverAlt:
+  tr: Kirletici seviyelerinin zamana göre değişimini ve eşik çizgilerini gösteren Streamlit paneli.
+  en: Streamlit dashboard showing pollutant levels over time with threshold lines.
+moreLinks:
+  - label: { tr: Veri seti (Kaggle), en: Dataset (Kaggle) }
+    url: https://www.kaggle.com/datasets/mujtabamatin/air-quality-and-pollution-assessment
+links:
+  repo: https://github.com/aybukeKrcvs/Smart-Air-Quality-Monitoring-System-Using-Cloud-Based-IoT-Simulation

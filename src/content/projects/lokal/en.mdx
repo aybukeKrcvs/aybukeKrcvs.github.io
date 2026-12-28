@@ -1,0 +1,28 @@
+## The product
+
+You write a sentence such as "I'm in Kadıköy with my partner and we're a bit tired". Lokál reads the place, time, energy and budget from it and suggests a plan. If you don't like the plan, you can change it by saying "make it cheaper".
+
+<Figure src="lokal-app.png" alt="The home page of Lokál with the headline What shall we do today, a free text box, date options and a globe in the background." caption="The home page of the app, in Turkish. You write what you want here in your own words." wide />
+
+I was the Product Owner in a team of five. We worked in Scrum sprints.
+
+## How we ordered the backlog
+
+Our rule for the second sprint was to do the work that makes the product real first, and the work that makes it shareable after that. The first sprint ended with a working MVP that ran on fake data, so we connected real services before we touched the social features.
+
+| Layer | Service | At the end of sprint 2 |
+| :-- | :-- | :-- |
+| Weather | OpenWeatherMap | Real data |
+| Voice search | AssemblyAI | Real data |
+| Suggestions | Llama 3.3 70B (NVIDIA NIM) | Real data |
+| Event search | Tavily | Real data |
+| Places | Google Places | Mock, waiting for an API key |
+
+## My part of the code
+
+At the end of July I reworked the landing and home pages. I made the 3D globe from the landing page reusable as a background inside the app (Three.js).
+
+## What we learned as a team
+
+- The theme changed several times in the middle of a sprint and we did the same work twice. Design decisions need to be closed when the sprint starts.
+- Nobody was clearly responsible for getting the API keys, so moving to real data slipped by a sprint.

@@ -1,0 +1,40 @@
+organization: MAN Türkiye A.Ş.
+logo: ../../assets/logos/man.png
+position: { tr: Yazılım Geliştirme Stajyeri, en: Software Development Intern }
+kind: internship
+start: 2026-06
+end: 2026-07
+location: { tr: Ankara, en: "Ankara, Türkiye" }
+summary:
+  tr: Stajımın büyük bölümü gözlemdi. Ticari araçların ECU yazılımının nasıl geliştirildiğini, doğrulandığını ve araca nasıl yüklendiğini yerinde izledim, bazı test ve arıza inceleme çalışmalarına da katıldım.
+  en: Most of this internship was observation. I watched on site how the ECU software of commercial vehicles is developed, verified and loaded into the vehicle, and I joined some of the testing and fault finding.
+observations:
+  - tr: Değerlendirme, geliştirme ve entegrasyon ekiplerinin yanında sırayla bulunup bir yazılım isteğinin modelden araca kadar geçtiği yolu izledim.
+    en: Spent time with the evaluation, development and integration teams in turn, and followed a software request from the model to the vehicle.
+  - tr: MATLAB/Simulink ile model ve parametre tabanlı ECU geliştirme sürecini, parametre ve pin assignment veri setlerinin nasıl hazırlandığını gözlemledim.
+    en: Observed model and parameter-based ECU development with MATLAB/Simulink, and how the parameter and pin-assignment datasets are prepared.
+  - tr: Müşteriye özel ve seri yazılım gereksinimleri doğrulanırken CAN Bus sinyallerinin ve ECU eşleşmelerinin kablo şemalarıyla nasıl karşılaştırıldığını gözlemledim.
+    en: Observed how CAN Bus signals and ECU mappings are compared with wiring diagrams when customer-specific and series software requirements are verified.
+  - tr: ECU fonksiyonlarının mantık bloklarını (SR/RS, edge detection, açma ve kapama gecikmesi) inceledim.
+    en: Studied the logic blocks behind ECU functions (SR/RS, edge detection, on and off delays).
+contributions:
+  - tr: CAN trafiğini Vector CANalyzer ve CANape ile izledim ve sinyalleri analiz ettim.
+    en: Monitored CAN traffic and analysed signals with Vector CANalyzer and CANape.
+  - tr: Üretim hattında, çalışmayan bir sistemin arızasını aradık. CAN trafiğinde hangi sinyallerin gelip hangilerinin gelmediğine bakarak nedenini bulduk.
+    en: Looked for the fault of a system that did not work on the production line. We found the cause by checking which signals arrived on CAN and which did not.
+  - tr: Yeni bir aydınlatma fonksiyonunu araç üzerinde test ettik.
+    en: Tested a new lighting function on a vehicle.
+skills:
+  - tr: İlk kez büyük, kurumsal bir fabrikanın içini gördüm. Üretimin genel iş akışını ve günlük işleyişini tanıdım.
+    en: I saw the inside of a large corporate factory for the first time and got to know its general workflow and daily operation.
+  - tr: Bir işin departmanlar arasında nasıl ilerlediğini öğrendim. Bir istek hangi ekipten hangisine geçiyor, kim onaylıyor, sorun çıkınca iş kime geri dönüyor, bunları yerinde gördüm.
+    en: I learned how work moves between departments. I saw which team hands a request to which, who approves it and who it goes back to when there is a problem.
+  - tr: CAN'de differential signaling, arbitration ve DBC ile sinyal çözümleme
+    en: Differential signaling, arbitration and decoding signals with DBC files on CAN
+  - tr: Tek bir ECU'ya bakan CANape ile bütün hattı izleyen CANalyzer'ı doğru yerde kullanma
+    en: Knowing when to use CANape, which looks into one ECU, and CANalyzer, which watches the whole bus
+  - tr: Ticari araçlardaki ADAS, FMS ve HMI sistemlerine aşinalık
+    en: Familiarity with the ADAS, FMS and HMI systems used in commercial vehicles
+  - tr: ECU donanım ve yazılım varyantlarıyla version control altında çalışma
+    en: Working with ECU hardware and software variants under version control
+tech: [MATLAB, Simulink, CAN Bus, DBC, CANalyzer, CANape, BusMaster]

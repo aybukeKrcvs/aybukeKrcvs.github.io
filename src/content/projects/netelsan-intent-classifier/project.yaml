@@ -1,0 +1,28 @@
+title:
+  tr: Türkçe komutları anlayan interkom
+  en: An intercom that understands Turkish commands
+summary:
+  tr: Operatörün serbest yazdığı komutu cihaz işlemine çeviren bir NLP hattı. Emin olmadığında işlem yapmak yerine duruyor.
+  en: An NLP pipeline that turns an operator's free-form command into a device operation. When it is not sure, it stops instead of acting.
+start: 2026-07
+end: 2026-08
+status: completed
+role: { tr: AR-GE stajyeri, en: R&D intern }
+context: { tr: Netelsan AR-GE stajı, en: R&D internship at Netelsan }
+tags: [nlp, machine-learning, java, internship]
+tech: [Java, Apache OpenNLP, TCP/IP, JSON, Wireshark, ADB, Git]
+cover: ../../../assets/projects/netelsan-console.png
+coverAlt:
+  tr: Komut arayüzü. İki komut onaylanmış, "nasılsın" cümlesi komut olmadığı için reddedilmiş.
+  en: The command console. Two commands are approved and the sentence "how are you" is rejected because it is not a command.
+featured: 3
+pinned: 3
+highlight:
+  type: figures
+  items:
+    - value: { tr: "%93,3", en: 93.3% }
+      label: { tr: "Accuracy. Modelin eğitimde hiç görmediği 60 cümleden 56'sı doğru anlaşıldı.", en: "Accuracy. 56 of 60 sentences the model had never seen were understood correctly." }
+    - value: { tr: 0 / 52, en: 0 of 52 }
+      label: { tr: "Kapının yanlışlıkla açılma sayısı. Kapıyı açma isteği olmayan 52 cümleyle denedim.", en: "Times the door opened by mistake, tried with 52 sentences that did not ask for it." }
+    - value: { tr: 3 katman, en: 3 layers }
+      label: { tr: "Komut cihaza ulaşmadan önce geçtiği model, doğrulama ve gönderim adımları.", en: "The model, validation and sender steps a command goes through before the device." }

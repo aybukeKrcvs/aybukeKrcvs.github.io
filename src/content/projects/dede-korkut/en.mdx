@@ -1,0 +1,61 @@
+## The game
+
+Seven rooms stand between the player and the way out of the dungeon. The player starts with a wooden sword and some kımız, a fermented milk drink, and moves on with commands such as `look`, `move`, `pickup`, `use` and `attack`. Typing `map` shows the map inside the game.
+
+```text
+*****    *****    *****
+*   * ** *   * ** *   * -> END
+*****    *****    *****
+  *        *
+  *        *
+*****    *****
+*   * ** *   *
+*****    *****
+           *
+           *
+         *****    *****
+         *   * ** *   *
+         *****    *****
+           ^
+         START
+```
+
+I took the monsters from Turkish folk tales. Gulyabani comes first, with her feet facing backwards, then Hınkır Munkur, and Tepegöz the one-eyed giant waits at the end. Health comes from kımız, baklava and Turkish delight.
+
+One room is simply a trap. A golden spear stands in the middle and the text warns the player not to take it. Anyone who ignores the warning loses the game there.
+
+## Fighting
+
+The damage of each hit is picked at random from a range that depends on the weapon, then multiplied by the player's strength. The two sides take turns until one of them dies.
+
+```text
+>> attack wooden_sword
+Your total damage: 18, player health: 100, Gulyabani's health: 62
+Gulyabani's total damage: 15, player health: 85, Gulyabani's health: 62
+Your total damage: 21, player health: 85, Gulyabani's health: 41
+...
+Congratulations! You defeated the Gulyabani.
+```
+
+## The last door
+
+The room of Tepegöz is locked. The key is in the maze, and nobody is forced to go into the maze, so a player who skips it gets stuck at the door. The check happens inside `move`.
+
+```c
+if (strcmp(next->name, "room7_tepegoz") == 0) {
+    int has_key = 0;
+    for (int i = 0; i < player.item_counter; i++) {
+        if (strcmp(player.inventory[i]->key, "key") == 0) { has_key = 1; break; }
+    }
+    if (!has_key) {
+        printf("You need the key to enter the next room! Find the key first.\n");
+        return;
+    }
+}
+```
+
+## Structure
+
+Rooms are structs linked to each other with up, down, left and right pointers. A `NULL` link means there is no door that way. The room texts are read from separate text files, so changing the story does not mean compiling the game again.
+
+`save` writes health, strength and the inventory to a plain text file and `load` reads it back line by line.

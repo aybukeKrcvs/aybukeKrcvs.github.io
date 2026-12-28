@@ -1,0 +1,16 @@
+---
+import { cvLangs } from '~/lib/cv';
+import { site as getSite } from '~/lib/content';
+import { showDrafts } from '~/lib/drafts';
+import { href, langs, t, type Lang } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const [site, ready] = await Promise.all([getSite(), cvLangs()]);
+const show = ready.length > 0 || showDrafts;
+---
+{show && <span class="cv"><span>CV</span>{langs.map((l) => ready.includes(l)
+  ? <a class="button" href={href(lang, 'cv', l)}><span class="visually-hidden">CV: </span>{t(lang, `cv.${l}`)}</a>
+  : showDrafts && site.cv[l] && <span class="todo">{t(lang, `cv.${l}`)} ({t(lang, 'draft.file')})</span>)}</span>}
+<style>
+  .cv { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+  .cv > span:first-child { font-weight: 600; }
+</style>

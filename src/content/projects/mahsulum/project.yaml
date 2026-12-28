@@ -1,0 +1,17 @@
+title: Mahsulüm
+summary:
+  tr: Tarım kooperatifleri için stok ve sipariş asistanı. Sayıları formüller hesaplıyor, dil modeli yalnızca onları anlatıyor.
+  en: A stock and order assistant for farming cooperatives. Formulas calculate the numbers and the language model only explains them.
+start: 2026-05
+end: 2026-05
+status: completed
+team: solo
+context: { tr: YZTA 5. dönem AI Hackathon, en: YZTA 5th term AI Hackathon }
+tags: [artificial-intelligence, full-stack, react, python, hackathon]
+tech: [Python, FastAPI, SQLAlchemy, SQLite, Gemini API, React, TypeScript, Tailwind CSS, Git]
+cover: ../../../assets/projects/mahsulum-stock.png
+coverAlt:
+  tr: Mahsulüm'ün ürün listesi. Her ürün için stok, kritik eşik ve kaç günde tükeneceği yazıyor, domates ve çilek kritik durumda.
+  en: The product list in Mahsulüm. Every product shows its stock, critical threshold and days left. Tomatoes and strawberries are critical.
+links:
+  repo: https://github.com/aybukeKrcvs/YZTA-Mahsulum

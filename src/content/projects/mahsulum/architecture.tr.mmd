@@ -1,0 +1,8 @@
+flowchart LR
+  U["React arayüzü"] <--> P["FastAPI<br/>REST API"]
+  P --> F["Tahmin servisi"]
+  P --> A["Uyarı servisi"]
+  P --> I["AI katmanı"]
+  F --> D[("SQLite<br/>stok ve satış")]
+  A --> D
+  I --> G["Gemini<br/>yalnızca metin"]

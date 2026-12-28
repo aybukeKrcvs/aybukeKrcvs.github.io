@@ -1,0 +1,164 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import Base from '~/layouts/Base.astro';
+import Bars from '~/components/Bars.astro';
+import CvLinks from '~/components/CvLinks.astro';
+import Email from '~/components/Email.astro';
+import Ext from '~/components/Ext.astro';
+import Figures from '~/components/Figures.astro';
+import Heatmap from '~/components/Heatmap.astro';
+import { formatRange } from '~/lib/dates';
+import { certifications, experiences, featuredProjects, projects, site as getSite, skillGroups, whereUsed } from '~/lib/content';
+import { href, langOf, other, t, tx, type Lang } from '~/lib/i18n';
+
+const { lang } = Astro.props as { lang: Lang };
+const [site, featured, all, work, groups, certs] = await Promise.all([getSite(), featuredProjects(), projects(), experiences(), skillGroups(), certifications()]);
+const aboutEntry = (await getEntry('about', lang)) ?? (await getEntry('about', other(lang)))!;
+const { Content: About } = await render(aboutEntry);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: tx(lang, site.title),
+  url: Astro.site?.href,
+  sameAs: [site.github, site.linkedin],
+};
+const linkFor = (u: { kind: 'project' | 'experience' | 'certifications'; id: string }) =>
+  u.kind === 'project' ? href(lang, 'projects', u.id) : `${href(lang, u.kind)}#${u.id}`;
+---
+
+<Base lang={lang} route="home" title={site.name} description={tx(lang, site.description)} jsonLd={jsonLd}>
+  <section class="wrap hero">
+    <h1>{site.name}</h1>
+    <div class="who">
+      <p class="lead">{tx(lang, site.intro)}</p>
+      {site.status && <p class="soft">{tx(lang, site.status)}</p>}
+      <p class="actions">
+        <CvLinks lang={lang} />
+        <Ext lang={lang} href={site.github}>GitHub</Ext>
+        <Ext lang={lang} href={site.linkedin}>LinkedIn</Ext>
+      </p>
+      <p class="mail"><Email lang={lang} id="home-mail" /></p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="h-projects">
+    <div class="wrap"><h2 id="h-projects">{t(lang, 'home.projects')}</h2></div>
+    {featured.map(({ id, data }) => {
+      const h = data.highlight ?? { type: 'cover' as const };
+      return (
+        <article>
+          {/* The heatmap is this project's picture, so it opens the project instead of floating above the list. */}
+          {id === 'turkiye-electricity-demand' && <Heatmap lang={lang} />}
+          <div class:list={['wrap', 'project', h.type]}>
+          <div class="words">
+            <h3 lang={langOf(lang, data.title)}><a href={href(lang, 'projects', id)}>{tx(lang, data.title)}</a></h3>
+            <p lang={langOf(lang, data.summary)}>{tx(lang, data.summary)}</p>
+            <p class="small soft">{data.context && <>{tx(lang, data.context)}. </>}{data.tech.slice(0, 5).join(', ')}</p>
+          </div>
+          <div class="show">
+            {h.type === 'bars' && <Bars lang={lang} unit={h.unit} caption={tx(lang, h.caption)} items={h.items.map((i) => ({ ...i, label: tx(lang, i.label) }))} />}
+            {h.type === 'figures' && <Figures items={h.items.map((i) => ({ value: tx(lang, i.value), label: tx(lang, i.label) }))} />}
+            {h.type === 'cover' && data.cover && <Image src={data.cover} alt={tx(lang, data.coverAlt)} widths={[480, 800, 1200]} sizes="(min-width: 56rem) 45rem, 92vw" loading="lazy" />}
+          </div>
+          </div>
+        </article>
+      );
+    })}
+    <p class="wrap"><a class="button" href={href(lang, 'projects')}>{t(lang, 'home.allProjects', { n: all.length })}</a></p>
+  </section>
+
+  <section class="wrap section split" aria-labelledby="h-about">
+    <div>
+      <h2 id="h-about">{t(lang, 'home.about')}</h2>
+    </div>
+    <div>
+      <div class="about" lang={aboutEntry.id === lang ? undefined : other(lang)}><About /></div>
+      {site.learning.length > 0 && <>
+        <h3 class="learn">{t(lang, 'home.learning')}</h3>
+        <ul>{site.learning.map((l) => <li>{tx(lang, l)}</li>)}</ul>
+      </>}
+    </div>
+  </section>
+
+  <section class="wrap section split" aria-labelledby="h-work">
+    <h2 id="h-work">{t(lang, 'home.experience')}</h2>
+    <div>
+      <ol class="plain work">
+        {work.slice(0, 3).map(({ id, data }) => (
+          <li>
+            <a href={`${href(lang, 'experience')}#${id}`}>{data.organization}</a>
+            <span>{tx(lang, data.position)}</span>
+            <span class="soft">{formatRange(lang, data.start, data.end)}</span>
+          </li>
+        ))}
+      </ol>
+      <p><a class="button" href={href(lang, 'experience')}>{t(lang, 'home.allExperience')}</a></p>
+    </div>
+  </section>
+
+  <section class="wrap section" aria-labelledby="h-kit">
+    <h2 id="h-kit">{t(lang, 'home.toolkit')}</h2>
+    <p class="soft note">{t(lang, 'home.toolkitNote')}</p>
+    <div class="kit">
+      {groups.map((g) => (
+        <div>
+          <h3>{tx(lang, g.name)}</h3>
+          <dl>
+            {g.items.map((i) => {
+              const uses = whereUsed(i.match ?? [tx('en', i.name)], { projects: all, experiences: work, certs });
+              return <div><dt>{tx(lang, i.name)}</dt>{uses.length > 0 && <dd>{uses.slice(0, 3).map((u, k) => <>{k > 0 && ', '}<a href={linkFor(u)}>{tx(lang, u.name)}</a></>)}</dd>}</div>;
+            })}
+          </dl>
+        </div>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1.75rem var(--gap); }
+  .who { display: grid; gap: 1rem; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.4rem; }
+  .actions :global(a:not(.button)) { color: var(--ink); padding-block: 0.5rem; }
+  .mail { font: 500 var(--step-1)/1.4 var(--serif); }
+  .actions :global(a:not(.button):hover) { color: var(--accent); }
+  @media (min-width: 64rem) { .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: end; } }
+
+  .section { padding-block-start: var(--section); }
+  .project { display: grid; gap: 1.5rem var(--gap); padding-block: 2.5rem; }
+  article + article .project { position: relative; }
+  article + article .project::before { content: ''; position: absolute; inset: 0 var(--gutter) auto; border-block-start: 1px solid var(--line); }
+  article:first-of-type { padding-block-start: 1.25rem; }
+  .words { display: grid; gap: 0.9rem; align-content: start; }
+  .project h3 { font-size: clamp(1.6rem, 1.4rem + 1vw, 2.1rem); }
+  .project h3 a { color: var(--ink); text-decoration-color: var(--line-strong); }
+  .project h3 a:hover { color: var(--accent); text-decoration-color: currentColor; }
+  .show :global(img) { width: 100%; border: 1px solid var(--line); }
+  @media (min-width: 56rem) {
+    .bars { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }
+    .cover { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .cover .show { grid-area: 1 / 1; }
+    .cover .words { grid-area: 1 / 2; }
+    .figures { grid-template-columns: minmax(0, 1fr); }
+    .figures .words { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 0.9rem var(--gap); }
+    .figures .words .small { grid-column: 2; }
+  }
+  .about { font: 400 1.25rem/1.6 var(--serif); max-width: 42rem; }
+  .about :global(p + p) { margin-block-start: 1em; }
+  .learn { margin-block: 2rem 0.6rem; font-size: var(--step-1); }
+  .work { margin-block-end: 1.75rem; }
+  .work li { display: grid; gap: 0 1.5rem; padding-block: 0.9rem; border-block-start: 1px solid var(--line); }
+  .work a { font: 500 var(--step-1)/1.4 var(--serif); }
+  @media (min-width: 48rem) { .work li { grid-template-columns: 3.5fr 4.5fr 4.5fr; align-items: baseline; } }
+  .note { max-width: 42rem; margin-block: 0.75rem 2.5rem; }
+  .kit { columns: 3 17rem; column-gap: var(--gap); }
+  .kit > div { break-inside: avoid; margin-block-end: 2.5rem; }
+  .kit h3 { font-size: var(--step-1); margin-block-end: 0.75rem; }
+  .kit dl { display: grid; gap: 0.7rem; }
+  .kit dt { font-weight: 600; line-height: 1.35; }
+  .kit dd { font-size: 0.9375rem; line-height: 1.45; }
+  .kit dd a { color: var(--ink-soft); text-decoration-color: var(--line); }
+  .kit dd a:hover { color: var(--accent); }
+</style>

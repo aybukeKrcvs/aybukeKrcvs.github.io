@@ -1,0 +1,32 @@
+## The problem
+
+Small cooperatives mostly track stock by hand. They find out the tomatoes are gone when a customer asks for them. Mahsulüm says in advance which product will run out and when, and it drafts the order to the supplier.
+
+## The decision that mattered most
+
+The hackathon was about AI, and handing everything to a language model would have been easy. But nobody should place an order because an LLM produced a number. So I split the work in two.
+
+| Task | Done by | Why |
+| :-- | :-- | :-- |
+| Demand forecast | Moving average, trend and day of the week | The same data must always give the same result |
+| Critical stock decision | A formula | It needs an exact calculation |
+| Explaining the numbers | Gemini | It turns dry figures into plain language |
+| Email draft to the supplier | Gemini | Writing text is what an LLM is good at |
+
+Even if the language model writes a wrong sentence, the stock decision does not change.
+
+<Diagram name="architecture" alt="Architecture of Mahsulüm. A React interface talks to FastAPI. Inside it, forecast and alert services do the calculations and the AI layer sends results to Gemini for text. Data is in SQLite." />
+
+## How the forecast works
+
+Three things come out of the last 90 days of sales. A 7-day moving average gives the current level, the slope of the last 30 days gives the trend, and the average per weekday gives the seasonality.
+
+<Math block tex={String.raw`\hat{y}_{t+h} = \max\!\left(0,\; (\text{MA}_7 + b\,h)\cdot \frac{\bar{y}_{\text{day}}}{\bar{y}}\right)`} caption="b is the slope of the last 30 days and h is the number of days ahead. Sales cannot be negative, so the result is cut at zero." />
+
+<Figure src="mahsulum-product.png" alt="Product page for tomatoes with 45 kg in stock, a critical threshold of 50 kg, about 25 days left and a chart with a 7-day forecast." caption="A product page with demo data. It runs here without an API key, so the AI comment is empty while the forecast and alerts still work." />
+
+## Limits
+
+- The sales history is not real. It is 120 days of generated demo data.
+- The confidence band on the chart is not statistical. It is 20% above and below the forecast, and real use would need one based on past errors.
+- There is no backtest that measures the forecast. It would be the first thing I'd add today.

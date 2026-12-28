@@ -1,0 +1,14 @@
+<Embed youtube="ZFAn6lOBuck" title="Roll-a-Ball" poster="roll-a-ball-video.png" />
+
+## Why it is here
+
+I made this by following Unity's official [Roll-a-Ball course](https://learn.unity.com/course/roll-a-ball). It is not an original game. It was the first assignment of CENG316 and I learned from it how physics, scenes and scripts fit together in Unity. The ball moves with the physics engine, an enemy chases it, and the game is won by collecting every cube.
+
+## What I added
+
+In the tutorial the cubes only spin in place. I made them float up and down along a sine wave.
+
+```csharp
+float newY = startPos.y + Mathf.Sin(Time.time * speed) * height;
+transform.position = new Vector3(transform.position.x, newY, transform.position.z);
+```

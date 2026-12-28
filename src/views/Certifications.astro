@@ -1,0 +1,71 @@
+---
+import '~/styles/filters.css';
+import { Image } from 'astro:assets';
+import Base from '~/layouts/Base.astro';
+import Ext from '~/components/Ext.astro';
+import ProjectLinks from '~/components/ProjectLinks.astro';
+import { certifications } from '~/lib/content';
+import { formatDate } from '~/lib/dates';
+import { langOf, t, tx, type Lang } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const all = await certifications();
+const uniq = (list: string[]) => [...new Set(list)].sort((a, b) => a.localeCompare(b, lang));
+const selects = [
+  ['category', t(lang, 'certs.category'), uniq(all.map((c) => tx(lang, c.data.category)))],
+  ['issuer', t(lang, 'certs.issuer'), uniq(all.map((c) => c.data.issuer))],
+  ['skill', t(lang, 'certs.skill'), uniq(all.flatMap((c) => c.data.skills))],
+] as const;
+---
+
+<Base lang={lang} route="certifications" title={t(lang, 'certs.title')} description={t(lang, 'certs.intro')}>
+  <header class="wrap page-head">
+    <h1>{t(lang, 'certs.title')}</h1>
+    <p class="lead">{t(lang, 'certs.intro')}</p>
+  </header>
+  <div class="wrap">
+    {all.length > 1 && (
+      <form class="filters js-only" data-filter="cert-list" autocomplete="off">
+        <div class="grid">
+          <label class="search"><span>{t(lang, 'certs.search')}</span><input type="search" name="q" placeholder={t(lang, 'certs.searchHint')} /></label>
+          {selects.map(([name, label, options]) => (
+            <label class="search"><span>{label}</span><select name={name}><option value="">{t(lang, 'certs.all')}</option>{options.map((o) => <option>{o}</option>)}</select></label>
+          ))}
+        </div>
+        <p class="count"><output data-count={t(lang, 'certs.count')}>{t(lang, 'certs.count', { n: all.length, total: all.length })}</output> <button type="button" class="clear" data-clear hidden>{t(lang, 'projects.clear')}</button></p>
+      </form>
+    )}
+    <ul class="plain" id="cert-list">
+      {all.map(({ id, data }) => (
+        <li id={id} class="split" data-facets={JSON.stringify({ category: [tx(lang, data.category)], issuer: [data.issuer], skill: data.skills })}
+          data-text={[tx('tr', data.name), tx('en', data.name), data.issuer, tx(lang, data.category), ...data.skills].join(' ')}>
+          <div>
+            <h2 lang={langOf(lang, data.name)}>{tx(lang, data.name)}</h2>
+            <p>{data.issuer}</p>
+          </div>
+          <div class="body">
+            {data.description && <p lang={langOf(lang, data.description)}>{tx(lang, data.description)}</p>}
+            <p class="soft">
+              {tx(lang, data.category)}.{data.status && ` ${t(lang, `certs.${data.status}`)}${data.date ? `, ${formatDate(lang, data.date)}` : ''}.`}
+              {data.expires && <> {t(lang, 'certs.expires')}: {formatDate(lang, data.expires)}.</>}
+              {data.credentialId && <> {t(lang, 'certs.id')}: {data.credentialId}.</>}
+            </p>
+            {data.skills.length > 0 && <p class="small">{data.skills.join(', ')}</p>}
+            {data.projects.length > 0 && <p>{t(lang, 'certs.projects')}: <ProjectLinks lang={lang} projects={data.projects} /></p>}
+            {(data.verifyUrl || data.pdf) && <p class="links">{data.verifyUrl && <Ext lang={lang} href={data.verifyUrl}>{t(lang, 'certs.verify')}</Ext>}{data.pdf && <Ext lang={lang} href={data.pdf}>{t(lang, 'certs.pdf')}</Ext>}</p>}
+            {data.image && <Image src={data.image} alt={tx(lang, data.name)} widths={[320, 640]} sizes="20rem" loading="lazy" />}
+          </div>
+        </li>
+      ))}
+    </ul>
+    <p class="empty" data-empty="cert-list" hidden>{t(lang, 'certs.empty')}</p>
+  </div>
+</Base>
+<script>import '~/scripts/filter';</script>
+
+<style>
+  .grid { display: grid; gap: 1rem 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  li { padding-block: 2.25rem; border-block-start: 1px solid var(--line); }
+  h2 { font-size: var(--step-2); margin-block-end: 0.35rem; }
+  .body { display: grid; gap: 0.6rem; max-width: 42rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+</style>

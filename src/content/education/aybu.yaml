@@ -1,0 +1,51 @@
+institution: { tr: Ankara Yıldırım Beyazıt Üniversitesi, en: Ankara Yıldırım Beyazıt University }
+program: { tr: Bilgisayar Mühendisliği (Lisans), en: BSc in Computer Engineering }
+start: 2022-08
+location: { tr: Ankara, en: "Ankara, Türkiye" }
+gpa: 3.23 / 4.00
+capstone:
+  title:
+    tr: Deep generative models ile sentetik sparse matrix üretimi
+    en: Synthetic sparse matrix generation with deep generative models
+  description:
+    tr: İki kişilik bir ekiple yürütüyoruz. Isı iletimi simülasyonlarından çıkan sparse matrix'leri öğrenip benzerlerini üreten bir model geliştiriyoruz. Eğitim verisini Ansys ve Python ile kendimiz üretiyoruz, yöntem olarak conditional VAE ve GAN'i karşılaştıracağız.
+    en: A project in a team of two. We are developing a model that learns from the sparse matrices of heat conduction simulations and generates similar ones. We produce the training data ourselves with Ansys and Python, and we will compare a conditional VAE with a GAN.
+# Seçmeli dersler, istediğin kadar ekle. Zorunlu tek alan name.
+# - name: { tr: Dersin adı, en: Course name }
+#   code: CENG000
+#   term: { tr: 2026 Güz, en: Fall 2026 }
+#   description: { tr: Neler öğrendim, en: What I learned }
+#   projects: [projenin-klasor-adi]
+electives:
+  - name: Software Design Patterns
+    term: { tr: 2026-2027 Güz, en: Fall 2026-2027 }
+  - name: Digital Image Processing
+    term: { tr: 2026-2027 Güz, en: Fall 2026-2027 }
+  - name: Natural Language Processing
+    term: { tr: 2026-2027 Güz, en: Fall 2026-2027 }
+  - name: Machine Learning
+    term: { tr: 2026-2027 Güz, en: Fall 2026-2027 }
+    projects: [turkiye-electricity-demand]
+  - name: Introduction to Virtual Reality
+    term: { tr: 2025-2026 Bahar, en: Spring 2025-2026 }
+    projects: [kimya-lab, turkish-coffee, roll-a-ball]
+  - name: Principles of Artificial Intelligence
+    term: { tr: 2025-2026 Bahar, en: Spring 2025-2026 }
+  - name: Computer Graphics
+    term: { tr: 2025-2026 Güz, en: Fall 2025-2026 }
+  - name: Internet of Things
+    term: { tr: 2025-2026 Güz, en: Fall 2025-2026 }
+    projects: [air-quality-pipeline]
+  - name: Principles of Information Security and Privacy
+    term: { tr: 2024-2025 Bahar, en: Spring 2024-2025 }
+courses:
+  - { name: Introduction to Scientific Computing, project: color-quantization }
+  - { name: Systems Programming, project: dede-korkut }
+achievements:
+  - tr: Altı dönem üst üste onur öğrencisi (2023-2024 Güz ile 2025-2026 Bahar arası)
+    en: Honours student for six semesters in a row (Fall 2023-2024 to Spring 2025-2026)
+activities:
+  - tr: AYBÜ Cyber Club, yönetim kurulu üyesi
+    en: AYBÜ Cyber Club, board member
+  - tr: AYBÜ IEEE Computer Society (CS) kolu, ekip üyesi (ilk iki yıl)
+    en: AYBÜ IEEE Computer Society (CS) branch, team member (first two years)

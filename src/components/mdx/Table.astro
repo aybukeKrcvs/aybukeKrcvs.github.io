@@ -1,0 +1,6 @@
+---
+// Markdown writes column alignment as style="". The CSP blocks that, so it becomes a class.
+const html = (await Astro.slots.render('default'))
+  .replace(/ style="text-align:\s*(left|center|right);?"/g, (_, side) => (side === 'left' ? '' : ` class="${side}"`));
+---
+<div class="scroll media sans" tabindex="0" role="region" aria-label={Astro.locals.lang === 'tr' ? 'Tablo' : 'Table'}><table set:html={html} /></div>

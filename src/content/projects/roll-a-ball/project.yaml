@@ -1,0 +1,20 @@
+title: Roll-a-Ball
+summary:
+  tr: Unity'nin resmî başlangıç eğitimiyle yaptığım ilk 3D oyun. Toplanan küplerin havada süzülmesi benim eklemem.
+  en: My first 3D game, made with Unity's official beginner tutorial. The floating pickups are my own addition.
+start: 2026-03
+end: 2026-03
+status: completed
+team: solo
+context: { tr: "CENG316 Introduction to Virtual Reality ödevi", en: "CENG316 Introduction to Virtual Reality assignment" }
+tags: [game, csharp, academic]
+tech: [Unity, C#, Git]
+cover: ../../../assets/projects/roll-a-ball.png
+coverAlt:
+  tr: Mavi zeminde pembe bir top, etrafında sarı küpler ve engeller.
+  en: A pink ball on a blue floor with yellow cubes and obstacles around it.
+links:
+  repo: https://github.com/aybukeKrcvs/unity-roll-a-ball
+moreLinks:
+  - label: { tr: Unity Learn eğitimi, en: Unity Learn tutorial }
+    url: https://learn.unity.com/course/roll-a-ball

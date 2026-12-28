@@ -1,0 +1,81 @@
+## Where it started
+
+Electricity is hard to store, so production is planned from a forecast of the next day. In an ordinary week that is fairly easy because Tuesday looks like last Tuesday. Religious holidays break the pattern. Ramazan and Kurban also move back by about 11 days every year, so looking at the same date last year does not help either.
+
+Our question was simple. If we describe the holidays to the model explicitly, how much does the error fall, and does it fall every year?
+
+## What I did
+
+In our team of four, every model and every analysis has an owner. These were mine:
+
+- The pipeline that collects 2018-2025 demand from the EPİAŞ Transparency Platform
+- The national and religious holiday tables, with sources from the Official Gazette and Diyanet
+- The design of the feature groups and the 48-hour forecast horizon
+- Exploratory data analysis and the data audit
+- The feature ablation, which measures what each kind of information is worth
+
+## Data and setup
+
+There are 70,128 hours of demand. Training covers 2018-2023, validation is 2024 and the test year is 2025. The test year is locked. No model has seen it or been scored on it at this stage.
+
+<Diagram name="pipeline" alt="Data pipeline. EPİAŞ demand, weather from seven cities and the holiday calendar are merged into four feature groups. Models are tuned with five-year cross-validation and checked on 2024." caption="Three sources, one hourly table. 2025 is left out on purpose." />
+
+The features fall into four groups. Adding them one at a time shows what each one contributes.
+
+| Group | Content |
+| :-- | :-- |
+| A | Calendar and lagged demand (2 and 7 days ago, 7-day and 28-day means) |
+| B | Weather of seven cities, weighted by regional population |
+| C | National holidays, eves and bridge days |
+| D | Religious holidays, day of the holiday, eve, bridge days, and whether a lagged value falls on a day off |
+
+### Why 48 hours
+
+All 24 hours of day D are forecast at 10:00 on the day before. At that moment the afternoon of D-1 has not happened yet. A 24-hour lag would leak information from the future, so the most recent demand we use is two days old.
+
+```python
+known = df["load"].shift(HORIZON)      # 48 h: same hour of D-2
+df["lag_168"] = df["load"].shift(168)  # same hour last week
+df["level_7d"] = known.rolling(168, min_periods=168).mean()
+```
+
+## What the holiday features were worth
+
+The average error improves by a moderate amount. The real story appears when the hours are split by type.
+
+<LineChart
+  x={['A', 'A+B', 'A+B+C', 'A+B+C+D']}
+  unit="MWh"
+  series={[
+    { name: 'Religious holiday hours', values: [7325, 7514, 7310, 2245] },
+    { name: 'Ordinary hours', values: [1195, 1201, 1168, 1006] },
+  ]}
+  caption="HistGradientBoosting, 2019-2023 folds pooled, MAE in MWh. Error in religious holiday hours only falls once group D is added."
+/>
+
+Weather and national holidays barely change the error on religious holidays. Group D brings it down to about a third. When the folds are compared within the same year, group D improves all five of them. That check mattered, because some years are simply harder than others and the difference can be larger than the effect of a feature.
+
+## Comparing models
+
+Every model was tuned with the same budget of 30 random settings and 5 folds.
+
+| Model | CV MAE | 2024 MAE | 2024 MAPE |
+| :-- | --: | --: | --: |
+| Seasonal naive (last week) | 1,693 | 2,042 | 5.5% |
+| ElasticNet | 1,239 | 1,276 | 3.4% |
+| Random Forest | 1,208 | 1,200 | 3.0% |
+| HistGradientBoosting | 1,111 | 941 | 2.4% |
+
+All errors are in MWh, with every feature group switched on. We measure success against the simple forecast that repeats last week.
+
+<Math block tex={String.raw`\text{skill} = 1 - \frac{\text{MAE}_{\text{model}}}{\text{MAE}_{\text{seasonal naive}}}`} caption="A skill of 0 means the model is no better than copying last week. HistGradientBoosting reaches 0.54 in 2024." />
+
+## Limits
+
+- **The weather is observed, not forecast.** In real use only a weather forecast is known a day ahead. That is why we cannot put our result next to the official EPİAŞ forecast (2024 MAE 1,352) and claim to beat it.
+- **There are signs of overfitting.** HistGradientBoosting has a much lower error on training data than on validation data.
+- **Holidays are rare.** Six training years contain only 12 religious holidays.
+
+## What comes next
+
+Once the final model is chosen, 2025 will be opened and scored once. I don't want to make a bigger claim before that.

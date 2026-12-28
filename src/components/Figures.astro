@@ -1,0 +1,12 @@
+---
+interface Props { items: { value: string; label: string }[] }
+---
+
+<dl>{Astro.props.items.map((i) => <div><dt>{i.label}</dt><dd>{i.value}</dd></div>)}</dl>
+
+<style>
+  dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 1.5rem var(--gap); }
+  div { display: flex; flex-direction: column-reverse; justify-content: flex-end; border-block-start: 1px solid var(--line-strong); padding-block-start: 0.75rem; }
+  dd { font: 500 var(--step-3)/1.1 var(--serif); letter-spacing: -0.02em; }
+  dt { color: var(--ink-soft); line-height: 1.4; margin-block-start: 0.35rem; }
+</style>

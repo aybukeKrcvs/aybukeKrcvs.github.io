@@ -1,0 +1,8 @@
+flowchart LR
+  U["React interface"] <--> P["FastAPI<br/>REST API"]
+  P --> F["Forecast service"]
+  P --> A["Alert service"]
+  P --> I["AI layer"]
+  F --> D[("SQLite<br/>stock and sales")]
+  A --> D
+  I --> G["Gemini<br/>text only"]

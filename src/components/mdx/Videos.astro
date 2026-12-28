@@ -1,0 +1,16 @@
+---
+// Several YouTube videos side by side. They stack on a narrow screen.
+import { t } from '~/lib/i18n';
+import Embed from './Embed.astro';
+interface Props { items: { youtube: string; title: string; poster?: string; caption?: string }[] }
+const { items } = Astro.props;
+---
+<div class="media wide videos">
+  <div class="row">{items.map((v) => <Embed {...v} grouped />)}</div>
+  <p class="small soft">{t(Astro.locals.lang, 'video.note')}</p>
+</div>
+<style>
+  p { font-family: var(--sans); }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.25rem; }
+  .row :global(figure) { margin: 0; min-width: 0; }
+</style>

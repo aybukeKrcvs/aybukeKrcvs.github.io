@@ -1,0 +1,63 @@
+## Why
+
+To turn a voice recording into an mp3, I used to upload my file to some random website. I closed ads, ran into a "2 files maximum on the free plan" wall and had no idea how long that server kept my file.
+
+So I decided to write a tool that does all of this offline, on my own computer. Curiosity was the other reason. Sending a request to an API and showing the answer is easy, but it would never teach me how super-resolution comes up with pixels that were not there.
+
+## What it does today
+
+- **Images:** convert, resize, crop, compress, remove metadata, watermark, remove background, upscale by 2x and 4x
+- **Audio:** convert between MP3, M4A, Opus, FLAC and WAV
+- Turkish and English interface with a light and a dark theme, both of which change without a restart
+
+Speech-to-text and PDF tools come next. Tools that don't exist yet carry a "soon" label in the app.
+
+<Figure src="mediakit-audio.png" alt="The audio tools screen of MediaKit. Convert audio works and the other four tools are labelled soon." caption="The audio module. I labelled the unfinished tools instead of hiding them." />
+
+## Making a photo four times larger
+
+Upscaling uses Real-ESRGAN. I converted the models to ONNX so the app does not need PyTorch. On Windows it runs on the graphics card through DirectML and falls back to the CPU if that fails.
+
+Sending a 12-megapixel photo through the network in one go would need many gigabytes of GPU memory. The image is cut into tiles instead. Each tile is processed together with the real pixels around it, and only the centre of the result is kept.
+
+### Choosing the tile size by measuring
+
+Small tiles need little memory, but every tile has a fixed cost. Large tiles stop fitting in 4 GB and slow down. I timed four sizes on a GTX 1650 with an 800x450 image.
+
+<BarChart unit="s" items={[
+  { label: '128 px', value: 14.8 },
+  { label: '192 px', value: 13.8 },
+  { label: '256 px', value: 11.5, strong: true },
+  { label: '320 px', value: 12.4 },
+]} caption="Time for a 4x upscale by tile side length. I chose 256 px." />
+
+I also measured the margin around each tile so that no seams would show. With 16 pixels, the result differed from an untiled run by up to 47 out of 255. With 32 pixels the difference stayed under 8, which the eye cannot see.
+
+## Not trusting the model file
+
+Models can be over a hundred megabytes, so they are downloaded on first use and not shipped with the installer. A download does not get its real name until its SHA-256 checksum has been verified. If the connection drops or the file was changed, the app never loads it.
+
+```python
+if digest.hexdigest() != spec.sha256:
+    partial.unlink(missing_ok=True)
+    raise ModelDownloadError("Checksum mismatch: the file is corrupt or was modified")
+os.replace(partial, target)  # atomic on the same volume
+```
+
+## Removing metadata without touching the picture
+
+Phone photos can contain location, date and device details (EXIF). The easy way is to open the image and save it again, but a JPEG loses a little quality every time. MediaKit reads the file structure and takes out only those blocks. The pixels stay as they were, and the orientation is written back so photos don't end up sideways.
+
+## Decisions I made early
+
+| Decision | Alternative | Why |
+| :-- | :-- | :-- |
+| PySide6 | PyQt6 | Both wrap the same Qt, and PySide6 has the more permissive licence (LGPL) |
+| Translation and themes from day one | Adding them later | Moving every string into a translation system afterwards costs far more |
+| Packaging first | Packaging last | It catches the "works on my machine" trap before the heavy ML libraries arrive |
+
+Licensing came back later. PyAV, which I use for audio, ships with an FFmpeg build that contains GPL components. That made MediaKit itself GPL-3.0. The author and licence of every model and library are listed inside the app, and a test fails if one is missing.
+
+## Next
+
+Offline speech-to-text with Whisper, noise reduction and PDF tools. How Whisper turns sound into text is the part I'm most curious about.

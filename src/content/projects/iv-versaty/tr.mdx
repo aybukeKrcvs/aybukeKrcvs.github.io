@@ -1,0 +1,43 @@
+<Videos items={[
+  { youtube: 'BrawkaXu76g', title: 'IV-VERSATY Demo 1.0', poster: 'iv-versaty-demo.png', caption: 'Demo 1.0' },
+  { youtube: '5Fd40P2O2_I', title: 'Nişan mekaniği, ilk deneme', poster: 'iv-versaty-crosshair-first.png', caption: 'Nişan mekaniği, ilk deneme' },
+  { youtube: 'jXNehKCFjtg', title: 'Nişan mekaniği, güncel hali', poster: 'iv-versaty-crosshair.png', caption: 'Nişan mekaniği, güncel hali' },
+]} />
+
+## Oyun ne anlatıyor
+
+Aaliyah, Avril, Suki ve Nelly aynı evde yaşıyor. Teknoloji herkesin elinde ama para değil, dördü de geçinmek için suça bulaşmış. Birbirlerine muhtaçlar, yine de tam güvenmiyorlar. Oyunun havası 2000'lerin başından, Y2K ve cyberpunk'tan geliyor. Hedef kitlesi 18 yaş üstü.
+
+Oyuncu bir karakter seçiyor, haritadan bir göreve gidiyor, telefonuna gelen mesajla ne yapacağını öğreniyor. Her karakterin görevi ayrı bir mini oyun.
+
+| Karakter | İşi | Nasıl oynanıyor |
+| :-- | :-- | :-- |
+| Aaliyah | Tetikçi | Titreyen nişangâhı durdur, sonra zamanlama çubuğunu yakala |
+| Avril | Hırsız | Süre bitmeden evi gez, değerli eşyaları topla, kapıdan çık |
+| Suki | Kurye | Büyük haritada üç adresi bul, süre dolmadan teslim et |
+| Nelly | Dövüşçü | Sıra tabanlı dövüş ve bahis |
+
+Aaliyah, Avril ve Suki'nin bölümlerinin kodunu yazdım. Oyun geliştirilmeye devam ediyor, Nelly'nin dövüş bölümü gelecek planlarımız arasında.
+
+## Nişan neden titriyor
+
+Nişangâh rastgele sıçramıyor. Gerçek bir elin titremesine benzesin diye iki katman Perlin noise üst üste biniyor. Yavaş olan nefesi, hızlı olan el titremesini taklit ediyor. Toplamı bir elipsin dışına çıkamıyor, nişangâh hedeften kopup gitmiyor.
+
+```csharp
+// Slow layer (breath) + fast layer (hand tremor)
+float slowX = Noise(_seedSlowX, _time * slowFrequency) * slowAmplitude.x;
+float fastX = Noise(_seedFastX, _time * fastFrequency) * fastAmplitude.x;
+
+Vector2 raw = new Vector2(slowX + fastX, slowY + fastY) * intensity;
+return ClampToEllipse(raw, envelope);
+```
+
+Hasar iki şeyin çarpımı, nereye nişan alındığı ve tetiğe ne zaman basıldığı. İkisinden biri kaçarsa atış boşa gidiyor. Mekaniği önce bir siluet üzerinde denedim, Sude'nin çizdiği sahneye sonra taşıdım.
+
+## Kayıt sistemi
+
+Yeni oyuna başlayınca ilerleme silinmeli ama ses ayarı silinmemeli. Bu yüzden ilerlemeyi yazan her şey tek bir `SaveManager` sınıfından geçiyor ve yazdığı anahtarı bir listeye ekliyor. Yeni oyun yalnızca o listeyi siliyor. İleride yeni bir kayıt türü eklenirse sıfırlama koduna dokunmak gerekmiyor.
+
+## İş bölümü
+
+Oyundaki bütün çizimleri Sude yaptı, yazılım tarafını ben üstlendim. En zor kısmı neydi diye sorulursa seçemiyorum, hepsi zordu.

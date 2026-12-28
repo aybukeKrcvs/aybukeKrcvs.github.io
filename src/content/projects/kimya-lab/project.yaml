@@ -1,0 +1,18 @@
+title: { tr: Kimya laboratuvarı simülatörü, en: Chemistry lab simulator }
+summary:
+  tr: Üç deneyin adım adım yapıldığı bir VR kimya laboratuvarı. Önce koruyucu gözlük takılıyor.
+  en: A VR chemistry lab with three step-by-step experiments. Safety goggles come first.
+start: 2026-06
+end: 2026-06
+status: completed
+team: team
+teamSize: 3
+context: { tr: "CENG316 Introduction to Virtual Reality dersi", en: "CENG316 Introduction to Virtual Reality course" }
+tags: [game, vr, academic]
+tech: [Unity]
+cover: ../../../assets/projects/kimya-lab.png
+coverAlt:
+  tr: VR kontrolcüleri ve turnusol kâğıdı deneyinin yönergesini gösteren panel.
+  en: VR controllers and a panel with the instructions of the litmus paper experiment.
+coverOnPage: false      # aynı görsel videonun kapağında
+codeNote: { tr: Henüz public değil, en: Not public yet }

@@ -1,0 +1,80 @@
+## The problem
+
+Operators of Netelsan's IP intercom system needed to write what they want in their own words instead of memorising fixed commands. The system had to read that sentence and turn it into the right device operation.
+
+Two things made it hard. Turkish is an agglutinative language, so the same intent can be written in many different forms. Some operations also cannot be undone, which means a misunderstanding does not cost the same for every command.
+
+## Approach
+
+Finding the operation behind a command is an intent classification problem. I used a Naive Bayes classifier with Apache OpenNLP. The model looks at the words in the command and picks the most likely intent.
+
+<Math block tex={String.raw`\hat{c} = \arg\max_{c \in C} \; P(c) \prod_{i=1}^{n} P(w_i \mid c)`} caption="c is an intent and w are the words of the command. Naive Bayes assumes the words are independent of each other." />
+
+Naive Bayes was what remained after the experiments, not my first guess. I could not use an internet connection or a large language model, and the system had to run in Java. I compared the Naive Bayes, Maxent and Perceptron methods in OpenNLP with 10-fold cross-validation. Naive Bayes was chosen with 93.3%.
+
+## I wrote the dataset myself
+
+There was no ready-made Turkish dataset for intercoms, so I wrote all of the roughly 430 sentences. There are seven classes. Six are commands and the seventh exists so the model can say "this is not a command". Without it, a sentence like "the door is broken" would have to be mapped to some command. I wrote about 50 examples for each command and roughly twice as many for the out-of-scope class.
+
+I wrote the same command as an order, a question, an inverted sentence, a short form and with typos, because that is how people type. 70% of the sentences went to training, 15% to development and 15% to a test set that I did not open until the very end.
+
+## The simplest setting won
+
+In Turkish, kapı, kapıyı, kapının and kapıya are all forms of "door", and the model sees four different words. I expected that separating the stems would help. I tried nine kinds of preprocessing and the result was the opposite of what I expected.
+
+<BarChart items={[
+  { label: 'None', value: 0 },
+  { label: 'Lowercase, no punctuation', value: 0, strong: true },
+  { label: 'ASCII letters', value: 0 },
+  { label: 'Digit masking', value: 1 },
+  { label: 'Light stemming', value: 3 },
+  { label: 'Aggressive stemming', value: 3 },
+  { label: 'Fixed prefix', value: 3 },
+  { label: 'Character n-grams', value: 2 },
+  { label: 'Filler words removed', value: 1 },
+]} caption="Errors on the 63 sentences of the development set. Deeper processing did not lower the number of errors, it raised it. The setting I chose is in bold." />
+
+Lowercasing and removing punctuation was enough. There is a trap here too. Java's default lowercase conversion gets the Turkish letter "İ" wrong, so it needs the Turkish locale. The same preprocessing goes through a single class in training, in testing and at run time, so the text the model learned from and the text it sees live never drift apart.
+
+<Diagram name="normalize" alt="A raw sentence goes through Unicode normalisation, Turkish lowercasing and punctuation removal, and is then split into tokens." caption="Every sentence takes the same path." />
+
+## Why fail-closed matters
+
+A safety system in doubt can behave in two ways. A fail-open system goes ahead anyway and a fail-closed system does not. In an intercom, a misread command that starts an irreversible action is much worse than a system that says it did not understand.
+
+That is why I put a three-layer structure between the command and the device. The model never decides alone, and irreversible actions always go through a rule-based confirmation. I put precision ahead of recall. The system may ask one question too many, but it does not do something it is unsure about.
+
+<Diagram name="flow" alt="A command goes to the model layer first and then to a validation layer made of fixed rules. If every check passes it reaches the sender layer. If one fails, nothing is done and the user is asked." caption="The model suggests, the rule decides." />
+
+The validation layer asks five questions in order. Is the model sure enough? Is the command within the scope of the system? Is all required information there? Is the user allowed to do this? Is the target valid? A single "no" is enough to stop.
+
+## A protocol without documentation
+
+There was no written documentation for the TCP/JSON protocol the device speaks. I watched live traffic with Wireshark and the app side with ADB and logcat. Then I changed one field at a time and looked at how the device reacted. This is single-variable ablation. If you change two things at once, you can't tell which one caused the reaction.
+
+## The interface
+
+I also wrote a web interface for the operator, without a framework, in plain HTML, CSS and JavaScript. It shows the decision together with the model's score, so the operator can see what the system understood. In the picture above, "nasılsın" (how are you) is rejected because it is not a command.
+
+## Result
+
+There were no errors on the development set. That sounds like good news, but it turned out the set was not hard enough. I opened the sealed test set once, at the very end, and 56 of its 60 sentences were right.
+
+<ConfusionMatrix
+  labels={['Open the door', 'Call a device', 'Cancel the call', 'Send a message', 'Query the directory', 'List passwords', 'Out of scope']}
+  items={[
+    { title: 'Development set, 63/63', rows: [[8,0,0,0,0,0,0], [0,8,0,0,0,0,0], [0,0,7,0,0,0,0], [0,0,0,8,0,0,0], [0,0,0,0,9,0,0], [0,0,0,0,0,8,0], [0,0,0,0,0,0,15]] },
+    { title: 'Test set, 56/60', rows: [[6,0,0,0,0,0,2], [0,7,0,0,0,0,0], [0,0,7,0,0,0,0], [0,0,0,7,0,0,0], [0,0,0,0,9,0,0], [0,0,0,0,0,7,0], [0,0,0,1,0,1,13]] },
+  ]}
+  watch={[6, 0]}
+  watchLabel="A sentence that is not a command opens the door. Zero in both sets."
+  caption="Rows are the true meaning, columns are the prediction. Dashed cells are errors."
+/>
+
+The direction of the four errors matters. In two of them the model did not recognise a request to open the door. That is annoying but safe. The validation layer stopped the other two.
+
+The question I cared about most was whether the system would ever open the door when nobody asked. In the test set, 8 of the 60 sentences really were requests to open the door. The other 52 were different commands, such as calling a flat or sending a message, or sentences that were not commands at all, such as "is there a notification?". If even one of those 52 had been taken for a door command, the door would have opened by mistake. It did not happen once.
+
+60 sentences is a small sample and a single one can move the rate, so I don't treat 93.3% as an exact number. What stayed with me from this project is that a model that looked perfect on the development set could still make four mistakes.
+
+<Note>This work belongs to the company, so the source code and device details are not here.</Note>

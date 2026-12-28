@@ -1,0 +1,19 @@
+title: Lokál
+summary:
+  tr: Nerede, kiminle ve nasıl hissedildiği yazılınca ona göre bir plan öneren şehir keşif uygulaması.
+  en: A city discovery app. You write where you are, who you're with and how you feel, and it suggests a plan.
+start: 2026-06
+end: 2026-07
+status: completed
+team: team
+teamSize: 5
+role: { tr: Product Owner, en: Product Owner }
+context: { tr: YZTA Bootcamp, en: YZTA Bootcamp }
+tags: [artificial-intelligence, full-stack, nextjs, react]
+tech: [Next.js, React, TypeScript, Three.js, Llama 3.3, Tavily, AssemblyAI]
+cover: ../../../assets/projects/lokal-landing.png
+coverAlt:
+  tr: Lokál'in giriş sayfası. Koyu zeminde dönen bir dünya ve "Şehir sabit. Sen değilsin. Rota da öyle." başlığı.
+  en: The landing page of Lokál, with a rotating globe on a dark background and a headline in Turkish that says the city stays the same but you and your route don't.
+links:
+  repo: https://github.com/alperenynk/YZTA_BOOTCAMP_GROUP24

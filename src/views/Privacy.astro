@@ -1,0 +1,31 @@
+---
+import '~/styles/prose.css';
+import Base from '~/layouts/Base.astro';
+import { site as getSite } from '~/lib/content';
+import { t, type Lang } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const site = await getSite();
+const title = t(lang, 'privacy.title');
+---
+<Base lang={lang} route="privacy" title={title} description={lang === 'tr' ? 'Bu site hangi verileri işler, hangilerini işlemez.' : 'What this site does and does not do with data.'}>
+  <header class="wrap page-head"><h1>{title}</h1></header>
+  <div class="wrap prose">
+    {lang === 'tr' ? <>
+      <p>Bu sitede çerez, analitik, reklam ya da üyelik yok. Yazı tipleri ve görseller de sitenin kendisinden geliyor, yani sayfayı açtığınızda tarayıcınız başka bir şirkete istek göndermiyor. Tek istisna videolar. Bir videoda oynat düğmesine basarsanız o video YouTube'un çerezsiz oynatıcısından (youtube-nocookie.com) yüklenir.</p>
+      <h2>Tarayıcınızda saklananlar</h2>
+      <p>Tema veya dil seçerseniz bu iki tercih tarayıcınızın <code>localStorage</code> alanına yazılır. Bana ya da başka bir yere gönderilmez. Site verilerini temizleyince silinir.</p>
+      <h2>Barındırma sağlayıcısı</h2>
+      <p>Siteyi yayınlayan barındırma hizmeti, her web sunucusu gibi, güvenlik ve teknik nedenlerle IP adresi ve istek zamanı gibi kayıtlar tutabilir. Bu kayıtları ziyaretçileri tanımak için kullanmıyorum.</p>
+      <h2>E-posta</h2>
+      <p>Sitede form yok. <a href={`mailto:${site.email}`}>{site.email}</a> adresine yazarsanız mesajınız normal bir e-posta olarak gelir ve yalnızca size cevap vermek için kullanılır. Silinmesini isterseniz aynı adrese yazmanız yeterli.</p>
+    </> : <>
+      <p>This site has no cookies, analytics, ads or accounts. Fonts and images are served from the site itself, so opening a page does not send a request to any other company. Videos are the one exception. If you press play, that video loads from YouTube's cookie-free player (youtube-nocookie.com).</p>
+      <h2>What your browser keeps</h2>
+      <p>If you choose a theme or a language, those two choices are written to <code>localStorage</code> in your browser. They are not sent to me or anyone else, and clearing site data removes them.</p>
+      <h2>Hosting provider</h2>
+      <p>Like any web server, the service that hosts this site may log details such as IP addresses and request times for security and technical reasons. I do not use those logs to identify visitors.</p>
+      <h2>Email</h2>
+      <p>There is no form here. If you write to <a href={`mailto:${site.email}`}>{site.email}</a>, your message arrives as an ordinary email and I use it only to reply. Write to the same address if you want it deleted.</p>
+    </>}
+  </div>
+</Base>

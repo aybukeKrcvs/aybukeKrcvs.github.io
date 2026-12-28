@@ -1,0 +1,5 @@
+---
+import Figures from '../Figures.astro';
+interface Props { items: { value: string; label: string }[] }
+---
+<div class="media sans"><Figures {...Astro.props} /></div>

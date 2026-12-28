@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import { image } from './images';
+interface Props { items: { src: string; alt: string; caption?: string }[]; caption?: string }
+const { items, caption } = Astro.props;
+---
+<figure class="media wide">
+  <ul class="plain">
+    {items.map((i) => (
+      <li><Image src={image(i.src)} alt={i.alt} widths={[320, 640, 960]} sizes="(min-width: 40rem) 30vw, 92vw" loading="lazy" />{i.caption && <p>{i.caption}</p>}</li>
+    ))}
+  </ul>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>
+  ul { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); margin: 0; }
+  li { margin: 0; }
+  img { width: 100%; }
+  li p { font: 400 var(--step--1)/1.45 var(--sans); margin-block-start: 0.4rem; }
+</style>

@@ -1,0 +1,5 @@
+---
+import Bars from '../Bars.astro';
+interface Props { items: { label: string; value: number; strong?: boolean }[]; unit?: string; caption?: string }
+---
+<div class="media sans"><Bars lang={Astro.locals.lang} {...Astro.props} /></div>

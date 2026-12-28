@@ -1,0 +1,38 @@
+# Proje filtreleri. Yeni bir etiketi sadece project.yaml'a yazman yeterli, burada
+# tanımlı değilse filtrelerin sonunda kendi adıyla görünür.
+# Hiçbir projede kullanılmayan etiketler ekrana gelmez.
+groups:
+  - name: { tr: Alan, en: Area }
+    tags: [artificial-intelligence, machine-learning, nlp, data-science, image-processing, computer-vision, full-stack, backend, frontend, desktop, mobile, iot, game, vr, cybersecurity, devops]
+  - name: { tr: Teknoloji, en: Technology }
+    tags: [python, java, c, csharp, react, nextjs, docker]
+  - name: { tr: Tür, en: Type }
+    tags: [academic, internship, hackathon, personal]
+labels:
+  artificial-intelligence: Artificial intelligence
+  machine-learning: Machine learning
+  nlp: NLP
+  data-science: Data science
+  image-processing: Image processing
+  computer-vision: Computer vision
+  full-stack: Full stack
+  backend: Backend
+  frontend: Frontend
+  desktop: { tr: Masaüstü, en: Desktop }
+  mobile: { tr: Mobil, en: Mobile }
+  iot: IoT
+  vr: VR
+  game: { tr: Oyun, en: Games }
+  cybersecurity: { tr: Siber güvenlik, en: Cybersecurity }
+  devops: DevOps
+  python: Python
+  java: Java
+  c: C
+  csharp: C#
+  react: React
+  nextjs: Next.js
+  docker: Docker
+  academic: { tr: Akademik, en: Academic }
+  internship: { tr: Staj, en: Internship }
+  hackathon: Hackathon
+  personal: { tr: Kişisel, en: Personal }

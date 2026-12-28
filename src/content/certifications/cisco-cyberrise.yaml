@@ -1,0 +1,13 @@
+name: { tr: Cisco CyberRise Women Siber Güvenlik Programı, en: Cisco CyberRise Women Cybersecurity Program }
+issuer: Cisco
+category: { tr: Siber güvenlik, en: Cybersecurity }
+status: ongoing
+description:
+  tr: Kasım 2026'da başladığım siber güvenlik programı. Cisco CCNA eğitimi de programın bir parçası.
+  en: A cybersecurity programme I started in November 2026. It includes Cisco CCNA training.
+skills: [Cybersecurity, Networking]
+# Program bitince ekle:
+# status: completed
+# date: 2027-03
+# verifyUrl: https://...
+# credentialId: ...

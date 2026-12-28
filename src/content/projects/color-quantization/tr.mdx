@@ -1,0 +1,39 @@
+## Soru
+
+Bir fotoğrafta milyonlarca farklı renk olabilir. Bunu 4, 8 ya da 16 renge indirince ne kaybederiz? Hangi algoritma o az sayıda rengi en iyi seçer, bunun için ne kadar bekletir?
+
+<Gallery items={[
+  { src: 'color-original.png', alt: 'Orijinal gün batımı fotoğrafı', caption: 'Orijinal' },
+  { src: 'color-kmeans-4.png', alt: 'Dört renge indirilmiş hali', caption: '4 renk' },
+  { src: 'color-kmeans-8.png', alt: 'Sekiz renge indirilmiş hali', caption: '8 renk' },
+  { src: 'color-kmeans-16.png', alt: 'On altı renge indirilmiş hali', caption: '16 renk' },
+]} caption="K-means sonuçları. Alttaki şerit seçilen paleti gösteriyor." />
+
+## Yöntemler
+
+- **K-means** her pikseli RGB uzayında bir nokta sayıyor ve noktaları K kümeye ayırıyor. Her kümenin merkezi bir renk oluyor.
+- **Median Cut** renk uzayını en geniş kanaldan ortanca değerde bölüyor, K kutu kalana kadar devam ediyor.
+- **Uniform** görsele bakmadan her kanalı eşit aralıklara bölüyor.
+
+K-means'in küçültmeye çalıştığı şey, piksellerin kendi küme merkezlerine uzaklığı.
+
+<Math block tex={String.raw`\text{WCSS} = \sum_{i=1}^{K} \sum_{x \in C_i} \lVert x - \mu_i \rVert^2`} />
+
+## Sonuçlar
+
+Benim işim hata metriklerini ve karşılaştırma grafiklerini hazırlamaktı. PSNR yükseldikçe sonuç orijinale yaklaşıyor.
+
+| 16 renk, gün batımı fotoğrafı | PSNR | SSIM | Süre |
+| :-- | --: | --: | --: |
+| K-means | 30,56 dB | 0,872 | 23,9 sn |
+| Median Cut (kendi kodumuz) | 28,24 dB | 0,857 | 1,9 sn |
+| Median Cut (Pillow) | 27,81 dB | 0,868 | 0,3 sn |
+| Uniform | 18,54 dB | 0,620 | 2,6 sn |
+
+K-means en iyi kaliteyi veriyor ama bu fotoğrafta kendi Median Cut kodumuzdan yaklaşık 12 kat yavaş. Uniform'un ne kalitede ne hızda bir avantajı kaldı. Görsele hiç bakmadığı için paletini fotoğrafta olmayan renklere harcıyor.
+
+<Figure src="color-metrics.png" alt="Dört grafik. Renk sayısı arttıkça PSNR ve SSIM artıyor, MSE düşüyor, K-means'in süresi ise hızla uzuyor." caption="Bütün test görsellerinin ortalaması, 2 ile 16 renk arası." />
+
+## Rapora bir düzeltme
+
+Raporda ve yukarıdaki grafikte dördüncü yöntem Octree olarak geçiyor. Koddaki o fonksiyon aslında Pillow'un Median Cut'ını çağırıyor, yani ölçülen şey octree değil. Bu yüzden tabloda gerçek adıyla yazıyor.

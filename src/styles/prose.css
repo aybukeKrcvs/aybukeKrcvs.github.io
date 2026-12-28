@@ -1,0 +1,29 @@
+/* Case studies and other long texts. */
+.prose { font: 400 1.1875rem/1.62 var(--serif); }
+.prose > * { max-width: 42rem; }
+.prose > * + * { margin-block-start: 1.15em; }
+.prose > h2 { margin-block-start: 2.2em; font-size: var(--step-3); }
+.prose > h2:first-child { margin-block-start: 0; }
+.prose > h3 { margin-block-start: 1.8em; font-size: var(--step-2); }
+.prose > h2 + *, .prose > h3 + * { margin-block-start: 0.6em; }
+.prose li + li { margin-block-start: 0.4em; }
+.prose > .media { margin-block: 2.25rem; max-width: 48rem; }
+.prose > .media.wide { max-width: none; }
+.prose .sans { font-family: var(--sans); font-size: 1rem; line-height: 1.5; }
+.prose figcaption { font: 400 0.9375rem/1.5 var(--sans); color: var(--ink-soft); margin-block-start: 0.75rem; max-width: 42rem; }
+.prose code { font: 0.86em/1.5 var(--mono); }
+.prose :not(pre) > code { background: var(--bg-soft); padding: 0.1em 0.3em; overflow-wrap: anywhere; }
+.prose pre { background: var(--bg-soft); padding: 1.25rem 1.5rem; overflow-x: auto; max-width: 48rem; margin-block: 2rem; tab-size: 4; font-size: 1.05rem; }
+.prose blockquote { border-inline-start: 1px solid var(--line-strong); padding-inline-start: 1.5rem; font-style: italic; }
+.prose math { font-size: 1.05em; }
+.scroll { overflow-x: auto; }
+.scroll table { border-collapse: collapse; width: 100%; }
+.scroll th, .scroll td { text-align: start; padding: 0.6rem 1.25rem 0.6rem 0; border-block-end: 1px solid var(--line); vertical-align: top; }
+.scroll thead th { border-block-end-color: var(--line-strong); font-weight: 650; }
+.scroll .right { text-align: end; padding-inline: 0.75rem 0; }
+.prose details { margin-block-start: 0.75rem; }
+.prose summary { cursor: pointer; padding-block: 0.5rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.token.comment { color: var(--code-comment); font-style: italic; }
+.token.keyword, .token.boolean, .token.operator.in { color: var(--code-keyword); }
+.token.string, .token.triple-quoted-string, .token.number, .token.decorator { color: var(--code-string); }
+.token.function, .token.class-name, .token.property, .token.builtin { color: var(--code-name); }

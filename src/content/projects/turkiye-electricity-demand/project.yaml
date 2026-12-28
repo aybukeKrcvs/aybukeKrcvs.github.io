@@ -1,0 +1,39 @@
+title:
+  tr: Türkiye'nin saatlik elektrik tüketimini tahmin etmek
+  en: Forecasting Türkiye's hourly electricity demand
+summary:
+  tr: >-
+    Bayramlarda ülkenin tüketimi bir anda düşüyor ve "geçen haftanın aynısı" diyen tahminler çöküyor.
+    Dini bayramları modele nasıl anlatacağımızı ve bunun gerçekten işe yarayıp yaramadığını araştırıyoruz.
+  en: >-
+    Demand drops across the country on religious holidays, and forecasts that say "same as last week"
+    fall apart. We study how to describe those holidays to a model and whether doing so really helps.
+start: 2026-12
+status: ongoing
+team: team
+teamSize: 4
+role:
+  tr: Veri hattı, bayram takvimi, feature engineering, EDA ve feature ablation
+  en: Data pipeline, holiday calendar, feature engineering, EDA and feature ablation
+context: { tr: CENG463 Machine Learning dersi, en: CENG463 Machine Learning course }
+tags: [machine-learning, data-science, python, academic]
+tech: [Python, scikit-learn, pandas, NumPy, Matplotlib, GitHub Actions, Git]
+cover: ../../../assets/projects/electricity-map.png
+coverAlt:
+  tr: 2024 yılının saatlik elektrik tüketimi. Her sütun bir gün, bayram haftaları açık renkli dikey bantlar olarak görünüyor.
+  en: Hourly electricity demand in 2024. Each column is a day and the holiday weeks appear as pale vertical bands.
+links:
+  repo: https://github.com/aybukeKrcvs/ML-Holiday-and-Weather-Effects-on-Turkiye-s-Hourly-Electricity-Consumption
+featured: 1
+pinned: 1
+highlight:
+  type: bars
+  unit: MWh
+  caption:
+    tr: Dini bayram saatlerinde ortalama mutlak hata (MAE), 2019-2023 cross-validation. Model HistGradientBoosting, düşük olan iyi.
+    en: Mean absolute error in religious holiday hours, 2019-2023 cross-validation. The model is HistGradientBoosting and lower is better.
+  items:
+    - { label: { tr: Geçen haftayı tekrarla, en: Repeat last week }, value: 9753 }
+    - { label: { tr: Takvim ve geçmiş tüketim, en: Calendar and past demand }, value: 7325 }
+    - { label: { tr: Hava durumu ve resmi tatiller eklenince, en: Plus weather and national holidays }, value: 7310 }
+    - { label: { tr: Dini bayramlar da eklenince, en: Plus religious holidays }, value: 2245, strong: true }

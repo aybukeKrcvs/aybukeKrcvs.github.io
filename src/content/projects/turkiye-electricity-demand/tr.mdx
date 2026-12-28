@@ -1,0 +1,81 @@
+## Çıkış noktası
+
+Elektrik depolamak zor olduğu için üretim, ertesi günün tahminine göre planlanıyor. Sıradan bir haftada bu tahmin görece kolay, çünkü salı günü geçen salıya benziyor. Dini bayramlarda bu benzerlik bozuluyor. Üstelik Ramazan ve Kurban bayramları her yıl yaklaşık 11 gün geriye kaydığı için "geçen yıl bugün" de işe yaramıyor.
+
+Biz de şunu sorduk. Modele bayramı açıkça anlatırsak hata ne kadar düşer, bu düşüş her yıl tekrarlanır mı?
+
+## Benim katkım
+
+Dört kişilik ekipte her modelin ve her analizin bir sorumlusu var. Benim üzerimde olanlar:
+
+- EPİAŞ Şeffaflık Platformu'ndan 2018-2025 tüketim verisini çeken hat
+- Resmi ve dini bayram tabloları, Resmî Gazete ve Diyanet kaynaklarıyla
+- Feature gruplarının tasarımı ve 48 saatlik tahmin ufkunun uygulanması
+- Keşifsel veri analizi (EDA) ve veri denetimi
+- Feature ablation analizi, yani hangi bilginin ne kazandırdığının ölçülmesi
+
+## Veri ve kurulum
+
+70.128 saatlik tüketim verisi var. 2018-2023 eğitim, 2024 validation, 2025 test yılı. Test yılı kilitli, bu aşamada hiçbir modele gösterilmedi ve skorlanmadı.
+
+<Diagram name="pipeline" alt="Veri hattı. EPİAŞ tüketimi, yedi şehrin hava durumu ve bayram takvimi birleşip dört feature grubuna dönüşüyor, modeller beş yıllık cross-validation ile ayarlanıyor, 2024 ile kontrol ediliyor." caption="Üç kaynak, tek saatlik tablo. 2025 yılı bilerek hattın dışında." />
+
+Feature'lar dört gruba ayrılıyor. Grupları sırayla ekleyince her birinin katkısı ayrı ayrı görülebiliyor.
+
+| Grup | İçerik |
+| :-- | :-- |
+| A | Takvim ve gecikmeli tüketim (2 gün, 7 gün öncesi, 7 ve 28 günlük ortalama) |
+| B | Yedi şehrin hava durumu, bölge nüfusuna göre ağırlıklı |
+| C | Resmi tatiller, arifeler, köprü günleri |
+| D | Dini bayramlar, bayramın kaçıncı günü, arife, köprü, gecikmeli değerin tatile denk gelip gelmediği |
+
+### Neden 48 saat
+
+Tahmin, D gününün 24 saati için bir gün önce saat 10.00'da yapılıyor. O anda D-1'in öğleden sonrası henüz yaşanmadı. 24 saatlik bir kaydırma modele gelecekten bilgi sızdırırdı, buna data leakage deniyor. Bu yüzden kullanılan en yeni tüketim değeri iki gün öncesine ait.
+
+```python
+known = df["load"].shift(HORIZON)      # 48 h: same hour of D-2
+df["lag_168"] = df["load"].shift(168)  # same hour last week
+df["level_7d"] = known.rolling(168, min_periods=168).mean()
+```
+
+## Bayram bilgisi ne kazandırdı
+
+Ortalama hataya bakınca iyileşme orta karar görünüyor. Saatleri türüne göre ayırınca asıl hikâye çıkıyor.
+
+<LineChart
+  x={['A', 'A+B', 'A+B+C', 'A+B+C+D']}
+  unit="MWh"
+  series={[
+    { name: 'Dini bayram saatleri', values: [7325, 7514, 7310, 2245] },
+    { name: 'Sıradan saatler', values: [1195, 1201, 1168, 1006] },
+  ]}
+  caption="HistGradientBoosting, 2019-2023 fold'ları birlikte, MAE (MWh). Dini bayram saatleri yalnızca D grubu eklenince düşüyor."
+/>
+
+Hava durumu ve resmi tatiller, dini bayramdaki hatayı neredeyse hiç değiştirmiyor. D grubu eklenince hata yaklaşık üçte birine iniyor. Fold'ları kendi içinde karşılaştırınca D grubu beş yılın beşinde de iyileşme sağlıyor. Bu kontrol önemliydi, çünkü yıllar arasındaki zorluk farkı feature etkisinden büyük olabiliyor.
+
+## Model karşılaştırması
+
+Her model aynı bütçeyle ayarlandı, 30 rastgele ayar ve 5 fold.
+
+| Model | CV MAE | 2024 MAE | 2024 MAPE |
+| :-- | --: | --: | --: |
+| Seasonal naive (geçen hafta) | 1.693 | 2.042 | %5,5 |
+| ElasticNet | 1.239 | 1.276 | %3,4 |
+| Random Forest | 1.208 | 1.200 | %3,0 |
+| HistGradientBoosting | 1.111 | 941 | %2,4 |
+
+Tüm satırlar MWh cinsinden ve bütün feature grupları açık. Başarıyı geçen haftayı tekrarlayan basit tahmine göre ölçüyoruz.
+
+<Math block tex={String.raw`\text{skill} = 1 - \frac{\text{MAE}_{\text{model}}}{\text{MAE}_{\text{seasonal naive}}}`} caption="0 olursa model geçen haftayı kopyalamaktan iyi değil demektir. HistGradientBoosting 2024'te 0,54'e ulaşıyor." />
+
+## Sınırlar
+
+- **Hava durumu gerçekleşen değer, tahmin değil.** Gerçek hayatta bir gün önceden yalnızca hava tahmini bilinir. Bu yüzden sonuçlarımızı EPİAŞ'ın resmî tahminiyle (2024 MAE 1.352) yan yana koyup "geçtik" diyemeyiz.
+- **Overfitting izleri var.** HistGradientBoosting'in eğitim hatası, validation hatasından çok daha düşük.
+- **Bayram örneği az.** Altı eğitim yılında yalnızca 12 dini bayram var.
+
+## Sırada ne var
+
+Nihai model seçilince 2025 yılı bir kez açılıp skorlanacak. Ondan önce sonuç hakkında daha büyük bir cümle kurmak istemiyorum.

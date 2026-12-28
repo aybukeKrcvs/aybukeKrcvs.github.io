@@ -1,0 +1,5 @@
+flowchart LR
+  A["Free-form Turkish command"] --> M["Model layer<br/>predicts the intent"]
+  M --> V["Validation layer<br/>fixed rules"]
+  V --> S["All yes<br/>Sender layer"]
+  V --> X["One no<br/>No action,<br/>ask the user"]

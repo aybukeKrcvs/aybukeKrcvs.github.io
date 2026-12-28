@@ -1,0 +1,7 @@
+flowchart LR
+  S["Sensor simulator"] --> K1[["Kafka<br/>air_quality_topic"]]
+  K1 --> F["Fog layer<br/>clean, add alerts"]
+  F --> K2[["Kafka<br/>processed_air_quality"]]
+  K2 --> C["Cloud layer"]
+  C --> P[("PostgreSQL")]
+  P --> D["Streamlit dashboard"]

@@ -1,0 +1,54 @@
+---
+import { t, type Lang } from '~/lib/i18n';
+import data from '~/data/load-2024.json';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const max = Math.max(...data.hours);
+const peak = data.hours.indexOf(max);
+const months = [0, 91, 182, 274].map((d) => ({
+  d,
+  name: new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { month: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + d)),
+}));
+const pct = (d: number) => `${Math.max(1.5, (d / 366) * 100).toFixed(2)}%`;
+const peakText = `${new Intl.DateTimeFormat(lang === 'tr' ? 'tr-TR' : 'en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' }).format(Date.UTC(2024, 0, 1 + Math.floor(peak / 24)))}, ${String(peak % 24).padStart(2, '0')}${lang === 'tr' ? '.' : ':'}00: ${new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-GB').format(max)} MWh`;
+---
+
+<figure class="heat">
+  <svg class="labels" width="100%" height="22" aria-hidden="true">
+    <text x={pct(107)} y="15" text-anchor="end">{t(lang, 'map.ramazan')}</text>
+    <text x={pct(164)} y="15">{t(lang, 'map.kurban')}</text>
+  </svg>
+  <div class="map" data-heatmap="/data/load-2024.json" data-error={t(lang, 'map.error')} tabindex="0" role="img" aria-label={t(lang, 'map.alt')} aria-describedby="heat-hint">
+    <img class="on-light" src="/heatmap/light.png" width="366" height="24" alt="" />
+    <img class="on-dark" src="/heatmap/dark.png" width="366" height="24" alt="" />
+    <svg viewBox="0 0 366 24" preserveAspectRatio="none" aria-hidden="true"><rect data-cursor visibility="hidden" width="1" height="1" /></svg>
+  </div>
+  <svg class="labels" width="100%" height="24" aria-hidden="true">
+    {months.map((m) => <text x={pct(m.d)} y="18">{m.name}</text>)}
+  </svg>
+  <figcaption class="wrap">
+    <p class="title">{t(lang, 'map.title')}</p>
+    <p class="text">
+      <span class="on-light">{t(lang, 'map.caption')}</span><span class="on-dark">{t(lang, 'map.captionDark')}</span>
+    </p>
+    <p class="read"><output data-heatmap-out>{peakText}</output><span class="soft">{t(lang, 'map.source')}</span></p>
+    <p class="visually-hidden" id="heat-hint">{t(lang, 'map.hint')}</p>
+  </figcaption>
+</figure>
+<script>import '~/scripts/heatmap';</script>
+
+<style>
+  .labels { font-size: 0.875rem; fill: var(--ink-soft); overflow: visible; }
+  .map { position: relative; cursor: crosshair; touch-action: pan-y; }
+  .map img { width: 100%; height: clamp(9rem, 26vw, 19rem); image-rendering: pixelated; }
+  .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  [data-cursor] { fill: none; stroke: var(--ink); stroke-width: 3px; vector-effect: non-scaling-stroke; }
+  .on-dark { display: none; }
+  :global([data-theme='dark']) .on-dark { display: revert; }
+  :global([data-theme='dark']) .on-light { display: none; }
+  figcaption { display: grid; gap: 0.5rem var(--gap); margin-block-start: 1.25rem; }
+  .title { font: 500 var(--step-1)/1.25 var(--serif); }
+  .read { display: grid; align-content: start; }
+  @media (min-width: 56rem) { figcaption { grid-template-columns: 3fr 6fr 3fr; } }
+  @media (max-width: 30rem) { .labels { font-size: 0.8125rem; } }
+</style>

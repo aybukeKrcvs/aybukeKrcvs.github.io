@@ -1,0 +1,50 @@
+---
+import '~/styles/filters.css';
+import Base from '~/layouts/Base.astro';
+import ProjectRow from '~/components/ProjectRow.astro';
+import Timeline from '~/components/Timeline.astro';
+import { projects, tagSettings } from '~/lib/content';
+import { t, tx, type Lang } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+const [all, settings] = await Promise.all([projects(), tagSettings()]);
+// In the list the pinned projects come first; the timeline and "newest first" use the real order.
+const rows = all.map((project, rank) => ({ project, rank })).sort((a, b) => (a.project.data.pinned ?? 1e6) - (b.project.data.pinned ?? 1e6) || a.rank - b.rank);
+const label = (tag: string) => tx(lang, settings.labels[tag]) || tag;
+const used = new Set(all.flatMap((p) => p.data.tags));
+const listed = new Set(settings.groups.flatMap((g) => g.tags));
+// A tag that no group mentions still gets a filter, in a last group of its own.
+const rest = [...used].filter((x) => !listed.has(x)).sort();
+const groups = [...settings.groups.map((g, i) => ({ key: `t${i}`, name: tx(lang, g.name), tags: g.tags.filter((x) => used.has(x)) })), { key: 'tx', name: '+', tags: rest }].filter((g) => g.tags.length);
+const facets = (tags: string[]) => Object.fromEntries(groups.map((g) => [g.key, tags.filter((x) => g.tags.includes(x))]));
+---
+
+<Base lang={lang} route="projects" title={t(lang, 'projects.title')} description={t(lang, 'projects.intro')}>
+  <header class="wrap page-head">
+    <h1>{t(lang, 'projects.title')}</h1>
+    <p class="lead">{t(lang, 'projects.intro')}</p>
+  </header>
+  <div class="wrap">
+    <form class="filters js-only" data-filter="project-list" autocomplete="off">
+      <div class="top">
+        <label class="search"><span>{t(lang, 'projects.search')}</span><input type="search" name="q" placeholder={t(lang, 'projects.searchHint')} /></label>
+        <label class="search sort"><span>{t(lang, 'projects.sort')}</span><select name="sort">
+          <option value="">{t(lang, rows.some((r) => r.project.data.pinned !== undefined) ? 'projects.sort.pinned' : 'projects.sort.default')}</option>
+          {(['newest', 'oldest', 'name'] as const).map((s) => <option value={s}>{t(lang, `projects.sort.${s}`)}</option>)}
+        </select></label>
+        <p class="count"><output data-count={t(lang, 'projects.count')}>{t(lang, 'projects.count', { n: all.length, total: all.length })}</output> <button type="button" class="clear" data-clear hidden>{t(lang, 'projects.clear')}</button></p>
+      </div>
+      {groups.map((g) => (
+        <fieldset>
+          <legend>{g.name}</legend>
+          <div>{g.tags.map((tag) => <label class="tag"><input type="checkbox" name={g.key} value={tag} /><span>{label(tag)}</span></label>)}</div>
+        </fieldset>
+      ))}
+    </form>
+    <Timeline lang={lang} projects={all} />
+    <ul id="project-list" class="plain list">
+      {rows.map(({ project, rank }) => <ProjectRow lang={lang} project={project} rank={rank} facets={facets(project.data.tags)} labels={Object.fromEntries(project.data.tags.map((x) => [x, label(x)]))} />)}
+    </ul>
+    <p class="empty" data-empty="project-list" hidden>{t(lang, 'projects.empty')}</p>
+  </div>
+</Base>
+<script>import '~/scripts/filter';</script>

@@ -1,0 +1,19 @@
+title: MediaKit
+summary:
+  tr: Görsel ve ses işlerini dosyayı internete yüklemeden yapan bir masaüstü uygulaması. Arka plan silme ve upscale modelleri de tamamen bilgisayarda çalışıyor.
+  en: A desktop app for image and audio work that never uploads a file. Background removal and upscaling models run entirely on your own computer.
+start: 2026-07
+status: ongoing
+team: solo
+context: { tr: Kişisel proje, en: Personal project }
+tags: [desktop, artificial-intelligence, image-processing, python, personal]
+tech: [Python, PySide6, ONNX Runtime, NumPy, Pillow, PyAV, pytest, PyInstaller, Git]
+cover: ../../../assets/projects/mediakit-image.png
+coverAlt:
+  tr: MediaKit'in koyu temadaki görsel araçları ekranı. Sekiz araç, siyah zeminde amber renkli ikonlarla listeleniyor.
+  en: The image tools screen of MediaKit in its dark theme. Eight tools are listed with amber icons on black.
+links:
+  repo: https://github.com/aybukeKrcvs/MediaKit
+featured: 2
+pinned: 2
+highlight: { type: cover }

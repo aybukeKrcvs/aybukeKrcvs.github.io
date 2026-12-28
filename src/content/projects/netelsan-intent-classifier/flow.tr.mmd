@@ -1,0 +1,5 @@
+flowchart LR
+  A["Serbest Türkçe komut"] --> M["Model katmanı<br/>niyeti tahmin eder"]
+  M --> V["Doğrulama katmanı<br/>sabit kurallar"]
+  V --> S["Hepsi evet<br/>Gönderim katmanı"]
+  V --> X["Biri hayır<br/>İşlem yok,<br/>kullanıcıya sor"]

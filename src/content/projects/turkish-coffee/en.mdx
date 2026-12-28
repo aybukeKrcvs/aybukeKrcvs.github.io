@@ -1,0 +1,43 @@
+<Embed youtube="i2zua-UkxIg" title="Making Turkish coffee" poster="turkish-coffee.png" />
+
+## How it plays
+
+This was the third assignment of the VR course and I built it for Meta Quest. The ingredients are picked up by hand and the steps follow an order.
+
+1. Spoon coffee into the cezve, the small coffee pot
+2. Add water
+3. Put the pot on the stove and wait five seconds. Taking it off early restarts the timer
+4. Pour the cooked coffee into the cup
+
+The liquid in the pot rises as water is added and turns brown once the coffee is cooked.
+
+## No pouring before it is cooked
+
+When the pot touches a cup, the script first checks whether the coffee is cooked. If it is not, nothing happens. If it is, the cup fills once. The code is shortened here.
+
+```csharp
+private void OnTriggerStay(Collider other)
+{
+    if (hasPoured) return;
+    if (!CoffeeGameFlow.Instance.isCooked) return;
+
+    CupFillReceiver cup = other.GetComponentInParent<CupFillReceiver>();
+    if (cup != null)
+    {
+        cup.FillCup();
+        hasPoured = true;
+    }
+}
+```
+
+`OnTriggerStay` runs on every physics step while the pot stays next to the cup. Without the `hasPoured` check the cup would be filled over and over.
+
+## Problems I ran into
+
+| Problem | Solution |
+| :-- | :-- |
+| Different scripts overwrote each other's on-screen instructions | A single `CoffeeGameFlow` manages the order of steps and the messages |
+| Trigger areas close to each other fired for the wrong object | Objects are separated with tags and checked with `CompareTag` |
+| The same step could run more than once | Every transition is guarded by a boolean |
+
+<Note>The 3D models come from Sketchfab. I did not make them.</Note>

@@ -1,0 +1,43 @@
+<Videos items={[
+  { youtube: 'BrawkaXu76g', title: 'IV-VERSATY Demo 1.0', poster: 'iv-versaty-demo.png', caption: 'Demo 1.0' },
+  { youtube: '5Fd40P2O2_I', title: 'Aiming mechanic, first try', poster: 'iv-versaty-crosshair-first.png', caption: 'Aiming mechanic, first try' },
+  { youtube: 'jXNehKCFjtg', title: 'Aiming mechanic, updated', poster: 'iv-versaty-crosshair.png', caption: 'Aiming mechanic, updated' },
+]} />
+
+## What the game is about
+
+Aaliyah, Avril, Suki and Nelly share a house. Everyone in their city has the technology but not the money, and all four have turned to crime to get by. They need each other and still don't fully trust each other. The look comes from the early 2000s, Y2K and cyberpunk. The game is meant for players over 18.
+
+The player picks a character, goes to a mission on the map and learns the job from a message on her phone. Every character's mission is a different mini game.
+
+| Character | Job | How it plays |
+| :-- | :-- | :-- |
+| Aaliyah | Hitwoman | Stop the shaking crosshair, then catch the timing bar |
+| Avril | Thief | Search the house, collect the valuables and get out before the time is up |
+| Suki | Courier | Find three addresses on a large map and deliver in time |
+| Nelly | Fighter | Turn-based fights and betting |
+
+I wrote the code of Aaliyah's, Avril's and Suki's parts. The game is still in development, and Nelly's fighting part is among our plans for the future.
+
+## Why the crosshair shakes
+
+The crosshair does not jump at random. To make it behave like a real hand, two layers of Perlin noise are added together. The slow one imitates breathing and the fast one imitates a trembling hand. The sum cannot leave an ellipse, so the crosshair never drifts away from the target.
+
+```csharp
+// Slow layer (breath) + fast layer (hand tremor)
+float slowX = Noise(_seedSlowX, _time * slowFrequency) * slowAmplitude.x;
+float fastX = Noise(_seedFastX, _time * fastFrequency) * fastAmplitude.x;
+
+Vector2 raw = new Vector2(slowX + fastX, slowY + fastY) * intensity;
+return ClampToEllipse(raw, envelope);
+```
+
+Damage is the product of two things, where the player aimed and when they pulled the trigger. Missing either one wastes the shot. I tried the mechanic on a plain silhouette first and moved it into the scene Sude drew afterwards.
+
+## The save system
+
+Starting a new game should erase the progress but not the volume setting. So everything that writes progress goes through one `SaveManager` class, which adds each key it writes to a list. A new game deletes only that list. If a new kind of save is added later, the reset code does not have to change.
+
+## Who did what
+
+Sude drew all of the artwork and I did the programming. I can't pick the hardest part. All of it was hard.

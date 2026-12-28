@@ -1,0 +1,8 @@
+name: { tr: Yapay Zeka ve Teknoloji Akademisi (5. dönem), en: AI and Technology Academy (5th term) }
+issuer: YZTA
+category: { tr: Yapay zeka, en: Artificial intelligence }
+description:
+  tr: Akademi kapsamında hackathon'da Mahsulüm'ü geliştirdim, bootcamp'te Lokál ekibinde Product Owner oldum.
+  en: Through the academy I developed Mahsulüm for the hackathon and was the Product Owner of the Lokál team in the bootcamp.
+skills: [Artificial intelligence, Scrum]
+projects: [mahsulum, lokal]

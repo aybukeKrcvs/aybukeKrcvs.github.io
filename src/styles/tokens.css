@@ -1,0 +1,71 @@
+/* The whole visual language lives here. Change a value and every page follows.
+
+   Colour comes from the home page heatmap: --heat-0 to --heat-4 are its scale,
+   and the accent is a step of the same scale. The two themes use different
+   scales on purpose: light runs from paper to dark cherry, dark runs like a
+   thermal camera, from cold to bright.
+   After changing the --heat colours, change them in scripts/heatmap.mjs too
+   and run `npm run heatmap`. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --bg-soft: #f8f0f1;
+  --ink: #23141a;
+  --ink-soft: #66525a;
+  --line: #e2d2d6;
+  --line-strong: #8d757d;
+  --accent: #9e1b3b;
+  --accent-ink: #ffffff;
+  --mark: #f7dfe2;
+  --heat-0: #f9eeee;
+  --heat-1: #e9b0b4;
+  --heat-2: #c43a55;
+  --heat-3: #74122f;
+  --heat-4: #2a0716;
+  --chart: #c9a7ae;
+  --chart-strong: #9e1b3b;
+  --code-comment: #755f67;
+  --code-keyword: #9e1b3b;
+  --code-string: #7a4a00;
+  --code-name: #1d4f73;
+
+  --serif: 'STIX Two Text Variable', 'STIX Two Text', 'Times New Roman', serif;
+  --sans: 'Schibsted Grotesk Variable', 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: ui-monospace, 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace;
+
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: clamp(1.4rem, 1.25rem + 0.7vw, 1.75rem);
+  --step-3: clamp(1.85rem, 1.5rem + 1.5vw, 2.6rem);
+  --step-4: clamp(2.5rem, 1.7rem + 3.6vw, 4.75rem);
+
+  --gap: clamp(1.25rem, 3vw, 2.5rem);
+  --section: clamp(4rem, 9vw, 8rem);
+  --head: 4.25rem;
+  --gutter: clamp(1.25rem, 5vw, 4rem);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1f1218;
+  --bg-soft: #2b1a21;
+  --ink: #f6e9e4;
+  --ink-soft: #c4aaae;
+  --line: #452d36;
+  --line-strong: #96777f;
+  --accent: #ff9c7a;
+  --accent-ink: #2a0f12;
+  --mark: #4d2430;
+  --heat-0: #2b1a21;
+  --heat-1: #6a1f3a;
+  --heat-2: #c23b4e;
+  --heat-3: #f58f63;
+  --heat-4: #ffe3b3;
+  --chart: #7d4a58;
+  --chart-strong: #ff9c7a;
+  --code-comment: #b3989e;
+  --code-keyword: #ff9c7a;
+  --code-string: #f3cd8b;
+  --code-name: #a9d3ea;
+}

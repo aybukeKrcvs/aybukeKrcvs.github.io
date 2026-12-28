@@ -1,0 +1,63 @@
+## Neden
+
+Bir ses kaydını mp3'e çevirmek için rastgele bir siteye dosyamı yüklüyordum. Reklam kapatıyordum, "ücretsiz sürümde en fazla 2 dosya" duvarına çarpıyordum ve dosyamın o sunucuda ne kadar kaldığını bilmiyordum.
+
+Bunların hepsini kendi bilgisayarımda, offline yapan bir araç yazmaya karar verdim. İkinci sebebim merak. Bir API'ye istek atıp cevabı göstermek kolay, ama super-resolution'ın olmayan pikselleri nasıl ürettiğini öyle öğrenemem.
+
+## Şu an ne yapıyor
+
+- **Görsel:** format dönüştürme, boyutlandırma, kırpma, sıkıştırma, metadata silme, watermark, arka plan silme, 2x ve 4x upscale
+- **Ses:** MP3, M4A, Opus, FLAC ve WAV arasında dönüştürme
+- Türkçe ve İngilizce arayüz, açık ve koyu tema, ikisi de yeniden başlatmadan değişiyor
+
+Speech-to-text ve PDF araçları sırada. Uygulamada henüz yapılmamış araçlar "soon" etiketiyle duruyor.
+
+<Figure src="mediakit-audio.png" alt="MediaKit'in ses araçları ekranı. Convert audio çalışıyor, diğer dört araçta soon etiketi var." caption="Ses modülü. Dürüst olması için bitmeyen araçları gizlemek yerine işaretledim." />
+
+## Bir fotoğrafı 4 kat büyütmek
+
+Büyütme için Real-ESRGAN modelini kullanıyorum. Modeli ONNX formatına çevirdim, böylece uygulamanın PyTorch'a ihtiyacı yok. Windows'ta DirectML ile ekran kartında çalışıyor, olmazsa CPU'ya düşüyor.
+
+12 megapiksellik bir fotoğrafı tek seferde ağdan geçirmek gigabaytlarca GPU belleği ister. Bu yüzden görsel parçalara (tile) bölünüyor. Her parça, etrafındaki gerçek komşu piksellerle birlikte işleniyor ve sonucun yalnızca ortası alınıyor.
+
+### Tile boyutunu ölçerek seçmek
+
+Küçük parça az bellek demek ama her parçanın sabit bir maliyeti var. Büyük parça da 4 GB belleğe sığmayıp yavaşlıyor. GTX 1650 üzerinde 800x450 bir görselle denedim.
+
+<BarChart unit="sn" items={[
+  { label: '128 px', value: 14.8 },
+  { label: '192 px', value: 13.8 },
+  { label: '256 px', value: 11.5, strong: true },
+  { label: '320 px', value: 12.4 },
+]} caption="Tile kenar uzunluğuna göre 4x upscale süresi. 256 px seçildi." />
+
+Parçaların birleştiği yerde iz kalmaması için kenar payını da ölçtüm. 16 piksellik payda, parçasız çalıştırmaya göre fark 255 üzerinden 47'ye kadar çıkıyordu. 32 pikselde 8'in altına indi, gözle görülmüyor.
+
+## Model dosyasına güvenmemek
+
+Modeller yüz megabaytı geçebildiği için kurulum paketine girmiyor, ilk kullanımda indiriliyor. İndirilen dosya SHA-256 özeti doğrulanana kadar gerçek adını almıyor. Bağlantı koparsa ya da dosya değiştirilmişse uygulama onu hiç yüklemiyor.
+
+```python
+if digest.hexdigest() != spec.sha256:
+    partial.unlink(missing_ok=True)
+    raise ModelDownloadError("Checksum mismatch: the file is corrupt or was modified")
+os.replace(partial, target)  # atomic on the same volume
+```
+
+## Metadata silerken görseli bozmamak
+
+Telefon fotoğraflarının içinde konum, tarih ve cihaz bilgisi (EXIF) olabiliyor. Kolay yol görseli açıp yeniden kaydetmek, ama JPEG her kayıtta biraz bozulur. MediaKit dosyanın yapısını okuyup yalnızca bu blokları çıkarıyor, piksellere dokunmuyor. Fotoğraf yan dönmesin diye yön bilgisini geri yazıyor.
+
+## Erken verdiğim kararlar
+
+| Karar | Alternatif | Neden |
+| :-- | :-- | :-- |
+| PySide6 | PyQt6 | İkisi de aynı Qt'yi sarıyor, PySide6'nın lisansı (LGPL) daha serbest |
+| Çeviri ve tema ilk günden | Sonra eklemek | Her metni sonradan tek tek çeviri sistemine sokmak çok daha pahalı |
+| Paketleme en başta | En sonda | "Benim makinemde çalışıyor" tuzağını ağır ML kütüphaneleri gelmeden yakalamak |
+
+Lisans konusu sonradan geri döndü. Ses için kullandığım PyAV, içinde GPL bileşenler olan FFmpeg ile geliyor. Bu yüzden MediaKit'in kendisi de GPL-3.0 oldu. Kullandığım her model ve kütüphanenin yazarı ile lisansı uygulamanın içinde listeleniyor, eksik kalırsa test hata veriyor.
+
+## Sırada
+
+Whisper ile offline speech-to-text, gürültü azaltma ve PDF araçları. En çok merak ettiğim kısım Whisper'ın sesi metne nasıl çevirdiği.

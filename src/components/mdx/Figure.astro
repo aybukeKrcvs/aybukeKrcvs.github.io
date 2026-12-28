@@ -1,0 +1,11 @@
+---
+import { Image } from 'astro:assets';
+import { image } from './images';
+interface Props { src: string; alt: string; caption?: string; wide?: boolean }
+const { src, alt, caption, wide = false } = Astro.props;
+---
+<figure class:list={['media', { wide }]}>
+  <Image src={image(src)} alt={alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 78rem) 60rem, 92vw" loading="lazy" />
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+<style>img { width: 100%; border: 1px solid var(--line); }</style>

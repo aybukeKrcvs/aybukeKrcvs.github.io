@@ -1,0 +1,34 @@
+organization: Netelsan
+logo: ../../assets/logos/netelsan.png
+position: { tr: AR-GE Stajyeri, en: R&D Intern }
+kind: internship
+start: 2026-07
+end: 2026-08
+location: { tr: Ankara, en: "Ankara, Türkiye" }
+summary:
+  tr: IP interkom sistemi için operatörün serbest Türkçe komutlarını cihaz işlemlerine çeviren bir NLP hattı geliştirdim.
+  en: I developed an NLP pipeline for an IP intercom system. It turns an operator's free-form Turkish commands into device operations.
+contributions:
+  - tr: Apache OpenNLP ve Naive Bayes ile uçtan uca intent classification hattını kurdum.
+    en: Set up the end-to-end intent classification pipeline with Apache OpenNLP and Naive Bayes.
+  - tr: Yaklaşık 430 cümlelik Türkçe veri setini sıfırdan yazdım.
+    en: Wrote the Turkish dataset of about 430 sentences from scratch.
+  - tr: Operatör için HTTP API ve web arayüzü geliştirdim.
+    en: Developed an HTTP API and a web interface for the operator.
+  - tr: Geri alınamayan işlemlerin her zaman kural tabanlı onay istediği üç katmanlı, fail-closed bir mimari tasarladım.
+    en: Designed a three-layer, fail-closed architecture in which irreversible actions always need rule-based confirmation.
+  - tr: Cihazın dokümanı olmayan TCP/JSON protokolünü canlı packet capture (Wireshark, ADB/logcat) ve tek değişkenli ablation ile çözdüm.
+    en: Worked out the device's undocumented TCP/JSON protocol through live packet capture (Wireshark, ADB/logcat) and single-variable ablation.
+results:
+  - tr: Modeli, eğitim sırasında hiç görmediği 60 cümleyle test ettim. 56'sını doğru anladı, yani accuracy %93,3.
+    en: I tested the model on 60 sentences it had never seen during training. It understood 56 of them correctly, an accuracy of 93.3%.
+  - tr: >-
+      Sistem hiçbir testte kapıyı yanlışlıkla açmadı. 60 cümlenin yalnızca 8'i gerçekten "kapıyı aç" demekti.
+      Kalan 52'si daire arama ve mesaj gönderme gibi başka komutlardı ya da "bildirim geldi mi?" gibi komut olmayan cümlelerdi.
+      Bu 52 cümleden biri bile kapı açma komutu sanılsaydı kapı istenmeden açılırdı. Güvenlik sisteminde en tehlikeli hata bu olduğu için en çok bu sonuca önem verdim.
+    en: >-
+      The system never opened the door by mistake in the test. Only 8 of the 60 sentences really meant "open the door".
+      The other 52 were different commands, such as calling a flat or sending a message, or sentences that were not commands at all, such as "is there a notification?".
+      If even one of those 52 had been taken for a door command, the door would have opened when nobody asked for it. That is the most dangerous mistake in a security system, so this is the result I cared about most.
+tech: [Java, Apache OpenNLP, TCP/IP, Wireshark, ADB, Git]
+projects: [netelsan-intent-classifier]

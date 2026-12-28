@@ -1,0 +1,26 @@
+---
+// A YouTube video that loads only after the visitor presses play. Until then no request leaves the site.
+// Only the video ID is accepted, so no other address can end up in the frame.
+import { Image } from 'astro:assets';
+import { t } from '~/lib/i18n';
+import { image } from './images';
+interface Props { youtube: string; title: string; poster?: string; caption?: string; /** Inside <Videos>, which says once that the video comes from YouTube. */ grouped?: boolean }
+const { youtube, title, poster, caption, grouped } = Astro.props;
+if (!/^[\w-]{11}$/.test(youtube)) throw new Error(`"${youtube}" is not a YouTube video ID (11 characters, the part after watch?v=).`);
+const lang = Astro.locals.lang;
+const picture = poster ? image(poster) : undefined;
+---
+<figure class:list={['media', !grouped && 'wide']}>
+  <a class="play" href={`https://www.youtube.com/watch?v=${youtube}`} target="_blank" rel="noopener noreferrer" data-youtube={youtube} data-title={title}>
+    {picture && <Image src={picture} alt="" widths={[480, 960].filter((w) => w < picture.width).concat(picture.width < 960 ? picture.width : [])} sizes="(min-width: 64rem) 60rem, 92vw" loading="lazy" />}
+    <span>{t(lang, 'video.play')}<span class={grouped ? 'visually-hidden' : undefined}>: {title}</span></span>
+  </a>
+  {(caption || !grouped) && <figcaption>{caption && <>{caption} </>}{!grouped && t(lang, 'video.note')}</figcaption>}
+</figure>
+<script>import '~/scripts/youtube';</script>
+<style>
+  .play { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--bg-soft); border: 1px solid var(--line-strong); overflow: hidden; }
+  .play :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .play > span { position: relative; background: var(--accent); color: var(--accent-ink); padding: 0.7rem 1.2rem; font: 500 1rem/1.4 var(--sans); }
+  figure :global(iframe) { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
+</style>

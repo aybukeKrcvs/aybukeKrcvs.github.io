@@ -1,0 +1,47 @@
+---
+// Line chart drawn at build time. Positions are percentages, so the text keeps its size on a phone.
+import { t } from '~/lib/i18n';
+interface Props { x: string[]; series: { name: string; values: number[] }[]; unit?: string; caption?: string }
+const { x, series, unit = '', caption } = Astro.props;
+const lang = Astro.locals.lang;
+const n = new Intl.NumberFormat(lang === 'tr' ? 'tr-TR' : 'en-GB');
+const top = Math.max(...series.flatMap((s) => s.values));
+const mag = 10 ** Math.floor(Math.log10(top));
+const step = [0.2, 0.5, 1, 2].map((k) => k * mag).find((s) => top / s <= 5)!;
+const max = Math.ceil(top / step) * step;
+const ticks = Array.from({ length: Math.round(max / step) + 1 }, (_, i) => i * step);
+const H = 250;
+const py = (v: number) => 12 + (1 - v / max) * (H - 12);
+const px = (i: number) => `${(12 + (i / (x.length - 1)) * 80).toFixed(2)}%`;
+---
+<figure class="media sans">
+  <ul class="plain key">{series.map((s, i) => <li><svg width="28" height="12" aria-hidden="true"><line class={`s${i}`} x1="0" x2="28" y1="6" y2="6" /></svg>{s.name}</li>)}</ul>
+  <svg width="100%" height={H + 34} aria-hidden="true">
+    {ticks.map((v) => <><line class="grid" x1="0" x2="100%" y1={py(v)} y2={py(v)} /><text x="0" y={py(v) - 5} class="tick">{n.format(v)}</text></>)}
+    {series.map((s, k) => <>
+      {s.values.slice(1).map((v, i) => <line class={`s${k}`} x1={px(i)} y1={py(s.values[i]!)} x2={px(i + 1)} y2={py(v)} />)}
+      {s.values.map((v, i) => <><circle class={`s${k}`} cx={px(i)} cy={py(v)} r="4.5" /><text class="val" x={px(i)} y={py(v) - 11} text-anchor="middle">{n.format(v)}</text></>)}
+    </>)}
+    {x.map((label, i) => <text x={px(i)} y={H + 24} text-anchor="middle">{label}</text>)}
+  </svg>
+  {caption && <figcaption>{caption}</figcaption>}
+  <details>
+    <summary>{t(lang, 'chart.table')}</summary>
+    <div class="scroll" tabindex="0" role="region" aria-label={caption ?? t(lang, 'chart.table')}><table>
+      <thead><tr><th></th>{x.map((l) => <th scope="col">{l}</th>)}</tr></thead>
+      <tbody>{series.map((s) => <tr><th scope="row">{s.name}</th>{s.values.map((v) => <td>{n.format(v)} {unit}</td>)}</tr>)}</tbody>
+    </table></div>
+  </details>
+</figure>
+<style>
+  .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; margin-block-end: 1rem; }
+  .key li { display: flex; align-items: center; gap: 0.5rem; margin: 0; }
+  svg { overflow: visible; }
+  text { font-size: 0.875rem; fill: var(--ink-soft); }
+  .val { fill: var(--ink); font-weight: 600; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
+  .grid { stroke: var(--line); }
+  .s0 { stroke: var(--chart-strong); stroke-width: 3; fill: var(--chart-strong); }
+  .s1 { stroke: var(--line-strong); stroke-width: 3; stroke-dasharray: 7 4; fill: var(--line-strong); }
+  .s2 { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 2 4; fill: var(--ink); }
+  circle { stroke-dasharray: none !important; stroke-width: 0 !important; }
+</style>

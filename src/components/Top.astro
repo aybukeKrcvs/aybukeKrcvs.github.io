@@ -1,0 +1,12 @@
+---
+import { t, type Lang } from '~/lib/i18n';
+const { lang } = Astro.props as { lang: Lang };
+---
+<button type="button" class="top" data-top hidden aria-label={t(lang, 'top')} title={t(lang, 'top')}>
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12.5l6-6 6 6" /></svg>
+</button>
+<style>
+  .top { position: fixed; z-index: 4; inset: auto max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) auto; width: 3rem; height: 3rem; display: grid; place-items: center; background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); cursor: pointer; }
+  .top:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  @media print { .top { display: none; } }
+</style>

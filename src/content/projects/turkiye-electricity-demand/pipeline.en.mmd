@@ -1,0 +1,7 @@
+flowchart LR
+  A["EPİAŞ<br/>hourly demand"] --> F
+  B["Open-Meteo<br/>weather, 7 cities"] --> F
+  C["Holiday calendar<br/>Official Gazette, Diyanet"] --> F
+  F["Feature table<br/>groups A, B, C, D"] --> M["Model tuning<br/>5-year CV, 2019-2023"]
+  M --> V["Check<br/>2024 validation"]
+  V -.-> T["2025 test<br/>locked"]

@@ -1,0 +1,39 @@
+## Amaç
+
+Bir IoT sisteminin zor tarafı sensörün kendisinden çok, veriyi kaybetmeden taşımak ve anlamlı hale getirmek. Bunu görmek için sensörü simüle ettik, geri kalan her şeyi gerçek araçlarla kurduk. Proje iki kişilikti.
+
+Ders önerimizde veriyi ThingSpeak ya da Firebase gibi hazır bir servise göndermek vardı. Uygulamada onların yerine Kafka ve PostgreSQL kullandık, yani verinin geçtiği her adımı kendimiz kurduk.
+
+<Diagram name="flow" alt="Veri akışı. Sensör simülatörü Kafka'daki ilk topic'e yazıyor, fog katmanı okuyup temizliyor ve ikinci topic'e yazıyor, cloud katmanı PostgreSQL'e kaydediyor, Streamlit paneli oradan okuyor." caption="Katmanlar birbirini tanımıyor, aralarındaki tek bağ Kafka topic'leri." />
+
+## Katmanlar
+
+- **Sensör:** Kaggle'dan aldığımız bir hava kalitesi veri setini satır satır okuyup üç saniyede bir mesaj gönderiyor.
+- **Fog:** Eksi değer gibi bozuk ölçümleri atıyor. PM2.5 150 µg/m³'ü geçerse mesaja uyarı ekliyor.
+- **Cloud:** Temiz veriyi PostgreSQL'e yazıyor.
+- **Uygulama:** Streamlit paneli eşikleri ve zaman içindeki değişimi gösteriyor.
+
+## Neden araya Kafka koyduk
+
+Sensör doğrudan veritabanına yazsaydı kod daha kısa olurdu. Ama veritabanı bir dakika kapandığında o dakikanın verisi giderdi. Kafka mesajları tuttuğu için her katman kendi hızında çalışıyor ve kapanan bir katman kaldığı yerden devam ediyor.
+
+Bunun bir bedeli var. Aynı mesaj iki kez gelebilir, bu yüzden veritabanına yazan sorgu zaman damgası aynı olan kaydı sessizce geçiyor.
+
+```sql
+INSERT INTO air_data (timestamp, pm25, pm10, temperature, humidity, so2, no2, co, alert)
+VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (timestamp) DO NOTHING;
+```
+
+<Figure src="air-docker.png" alt="Docker Desktop'ta çalışan postgres, grafana, zookeeper, dashboard ve kafka container'ları." caption="Altyapı servisleri ve panel Docker Compose ile tek komutta kalkıyor." />
+
+## Sınırlar
+
+- Sensör, fog ve cloud script'leri container içinde değil, terminalden ayrı ayrı başlatılıyor. Docker'da olanlar Kafka, Zookeeper, PostgreSQL, Grafana ve panel.
+- Zaman damgası tek başına anahtar olduğu için sistem bu haliyle tek sensör destekliyor. İkinci sensör için anahtara sensör kimliği eklemek gerekir.
+- Veri setinde zaman bilgisi yoktu, satırlara birer saat arayla zaman damgası ekledik. Yani paneldeki zaman ekseni gerçek ölçüm saatlerini göstermiyor.
+- Tek Kafka broker var, yani gerçek anlamda hata toleransı yok.
+
+## Sırada ne olurdu
+
+Simülatörün yerine ESP32 ve gerçek bir gaz sensörü koymak, kirlilik eşiği aşılınca SMS ya da e-posta göndermek ve sistemi AWS üzerinde çalıştırmak.
