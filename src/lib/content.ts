@@ -25,7 +25,17 @@ export async function tagSettings() {
   return (await getEntry('tags', 'tags'))!.data;
 }
 export async function projects(): Promise<Project[]> {
-  return (await getCollection('projects', live)).sort((a, b) => newestFirst(a.data, b.data));
+  const { groups, labels } = await tagSettings();
+  const order = groups.flatMap((g) => g.tags);
+  const byName = new Map(order.map((tag) => [(typeof labels[tag] === 'string' ? labels[tag] : tag).toLowerCase(), tag]));
+  // A technology that has a filter becomes a tag by itself, so a project cannot be missing from its filter.
+  const tagsOf = (p: Project) => {
+    const all = new Set([...p.data.tags, ...p.data.tech.flatMap((x) => byName.get(x.toLowerCase()) ?? [])]);
+    return [...order.filter((x) => all.has(x)), ...[...all].filter((x) => !order.includes(x))];
+  };
+  return (await getCollection('projects', live))
+    .map((p) => ({ ...p, data: { ...p.data, tags: tagsOf(p) } }))
+    .sort((a, b) => newestFirst(a.data, b.data));
 }
 export async function featuredProjects(): Promise<Project[]> {
   return (await projects())

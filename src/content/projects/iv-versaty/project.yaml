@@ -16,8 +16,8 @@ coverAlt:
 collaborators:
   - name: Sude Ünal
     role: { tr: Bütün çizimler, en: All artwork }
-    # Sude'nin onayladığı bilgileri ekle, istemediklerini boş bırak:
-    # email: ornek@ornek.com
+    email: 0sudeunal@gmail.com
+    # Sude isterse başka bağlantılar da eklenebilir:
     # links:
     #   - { label: Instagram, url: https://www.instagram.com/... }
     #   - { label: { tr: Portfolyo, en: Portfolio }, url: https://... }

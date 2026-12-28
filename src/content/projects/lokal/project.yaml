@@ -9,7 +9,7 @@ team: team
 teamSize: 5
 role: { tr: Product Owner, en: Product Owner }
 context: { tr: YZTA Bootcamp, en: YZTA Bootcamp }
-tags: [artificial-intelligence, full-stack, nextjs, react]
+tags: [artificial-intelligence, full-stack, nextjs, react, bootcamp]
 tech: [Next.js, React, TypeScript, Three.js, Llama 3.3, Tavily, AssemblyAI]
 cover: ../../../assets/projects/lokal-landing.png
 coverAlt:

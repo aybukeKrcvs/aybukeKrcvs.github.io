@@ -1,13 +1,15 @@
 # Proje filtreleri. Yeni bir etiketi sadece project.yaml'a yazman yeterli, burada
 # tanımlı değilse filtrelerin sonunda kendi adıyla görünür.
+# Bir projenin tech listesinde buradaki bir etiketin adı geçiyorsa (örneğin Unity),
+# o etiket projeye kendiliğinden eklenir, tags satırına ayrıca yazmak gerekmez.
 # Hiçbir projede kullanılmayan etiketler ekrana gelmez.
 groups:
   - name: { tr: Alan, en: Area }
     tags: [artificial-intelligence, machine-learning, nlp, data-science, image-processing, computer-vision, full-stack, backend, frontend, desktop, mobile, iot, game, vr, cybersecurity, devops]
   - name: { tr: Teknoloji, en: Technology }
-    tags: [python, java, c, csharp, react, nextjs, docker]
+    tags: [python, java, c, csharp, typescript, unity, react, nextjs, fastapi, pyside6, scikit-learn, opennlp, kafka, postgresql, docker]
   - name: { tr: Tür, en: Type }
-    tags: [academic, internship, hackathon, personal]
+    tags: [academic, internship, bootcamp, hackathon, personal]
 labels:
   artificial-intelligence: Artificial intelligence
   machine-learning: Machine learning
@@ -32,7 +34,16 @@ labels:
   react: React
   nextjs: Next.js
   docker: Docker
+  typescript: TypeScript
+  unity: Unity
+  fastapi: FastAPI
+  pyside6: PySide6
+  scikit-learn: scikit-learn
+  opennlp: Apache OpenNLP
+  kafka: Apache Kafka
+  postgresql: PostgreSQL
   academic: { tr: Akademik, en: Academic }
   internship: { tr: Staj, en: Internship }
+  bootcamp: Bootcamp
   hackathon: Hackathon
   personal: { tr: Kişisel, en: Personal }

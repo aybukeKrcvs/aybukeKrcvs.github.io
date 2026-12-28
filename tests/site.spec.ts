@@ -89,6 +89,10 @@ test('project filters combine, search ignores Turkish letters, address is sharea
   expect(await shown.count()).toBeLessThan(python);
   await page.getByRole('button', { name: 'Filtreleri temizle' }).click();
   await expect(shown).toHaveCount(total);
+  // Unity is only in the tech lists, the filter has to pick it up from there.
+  await page.locator('.tag', { hasText: /^Unity$/ }).click();
+  await expect(shown.filter({ hasText: 'IV-VERSATY' })).toHaveCount(1);
+  await page.locator('.tag', { hasText: /^Unity$/ }).click();
   await page.getByRole('searchbox').fill('turkiye');
   await expect(shown.first()).toContainText('Türkiye');
   await page.getByRole('searchbox').fill('<img src=x onerror=alert(1)>');
