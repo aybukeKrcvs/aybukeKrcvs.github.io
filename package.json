@@ -21,9 +21,9 @@
   "dependencies": {
     "@astrojs/mdx": "^8.2.1",
     "@astrojs/sitemap": "^3.7.8",
-    "@fontsource-variable/schibsted-grotesk": "^6.0.0",
-    "@fontsource-variable/stix-two-text": "^6.0.0",
-    "astro": "^7.5.3",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/stix-two-text": "^6.0.1",
+    "astro": "^7.5.4",
     "temml": "^0.14.1"
   },
   "devDependencies": {
